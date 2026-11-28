@@ -6,319 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 阶段方案报告</title>
 <meta name="description" content="毕业设计阶段方案报告：题目界定、系统架构、姿态识别与评分方法、大模型设计、实时性预算、风险与阶段计划。">
-<style>
-:root{
-  --navy:#14304c; --navy2:#1b3f63; --navy3:#0e2337;
-  --ink:#12243a; --body:#3f4d5c; --muted:#7b8794;
-  --line:#e4e8ee; --line2:#d3dae3; --bg:#f3f5f7; --sheet:#fff;
-  --teal:#1f9e8f; --teal-dark:#16786c; --blue:#1f5d8f; --blue-soft:#eef4fa;
-  --cream:#fbf6ea; --cream-line:#e6d5ad;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  --side:270px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--bg);color:var(--body);
-  font:16px/1.8 var(--sans);-webkit-font-smoothing:antialiased;
-}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-::selection{background:#cfe6f5}
-
-/* ================= sidebar ================= */
-.side{
-  position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:40;
-  background:linear-gradient(175deg,#173651 0%,#122c45 55%,#0f2539 100%);
-  color:#c3d2e0;display:flex;flex-direction:column;overflow-y:auto;
-  padding:30px 0 24px;scrollbar-width:thin;scrollbar-color:#2b4a67 transparent;
-}
-.side::-webkit-scrollbar{width:6px}
-.side::-webkit-scrollbar-thumb{background:#2b4a67;border-radius:3px}
-.brand{padding:0 24px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
-.brand b{display:block;font-size:21px;color:#fff;letter-spacing:.01em;font-weight:700;line-height:1.2}
-.brand b span{color:#41c0ad}
-.brand em{
-  display:block;margin-top:8px;font:500 9.5px/1.5 var(--mono);
-  letter-spacing:.2em;color:#8aa3ba;font-style:normal;
-}
-.side nav{padding:14px 0 6px}
-.side nav a{
-  display:flex;gap:12px;align-items:baseline;
-  padding:9px 22px 9px 24px;font-size:13px;line-height:1.5;
-  color:#b4c5d6;border-left:2px solid transparent;
-}
-.side nav a:hover{background:rgba(255,255,255,.04);color:#fff;text-decoration:none}
-.side nav a b{font:500 10.5px/1.5 var(--mono);color:#7189a1;letter-spacing:.04em;min-width:18px}
-.side nav a.on{background:rgba(255,255,255,.09);color:#fff;border-left-color:#41c0ad}
-.side nav a.on b{color:#9fd8cf}
-.side .foot{
-  margin-top:auto;padding:18px 24px 0;border-top:1px solid rgba(255,255,255,.08);
-  font:400 10px/1.7 var(--mono);color:#6b8299;letter-spacing:.04em;
-}
-
-/* ================= main ================= */
-.main{margin-left:var(--side);min-height:100vh;background:var(--bg)}
-.topbar{
-  position:sticky;top:0;z-index:30;height:58px;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:0 44px;background:rgba(243,245,247,.92);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);
-}
-.crumb{font:400 11.5px/1 var(--mono);color:var(--muted);letter-spacing:.08em}
-.btn{
-  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-  border:1px solid var(--line2);background:#fff;color:var(--blue);
-  font:500 12.5px/1 var(--sans);padding:10px 15px;border-radius:4px;
-}
-.btn:hover{border-color:#b9c6d4;background:#fbfcfd}
-.wrap{max-width:1020px;margin:0 auto;padding:26px 44px 90px}
-
-/* ================= cover ================= */
-.cover{background:var(--sheet);border:1px solid var(--line);border-radius:4px;margin-top:18px}
-.cover .bar{height:3px;background:linear-gradient(90deg,var(--blue) 0%,var(--blue) 55%,var(--teal) 100%)}
-.cover-in{padding:44px 52px 40px}
-.kick{
-  font:600 11px/1 var(--mono);letter-spacing:.18em;color:var(--teal-dark);
-  text-transform:uppercase;margin:0;
-}
-h1{
-  margin:20px 0 0;color:#0d2340;
-  font-size:clamp(28px,3.4vw,44px);line-height:1.24;letter-spacing:-.01em;font-weight:800;
-}
-h1 em{display:block;font-style:normal;color:#0d2340}
-.lede{margin:22px 0 0;font-size:16.5px;line-height:1.85;color:#48586a;max-width:760px}
-.road{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:30px 0 0;padding:0;list-style:none}
-.road li{border-top:2px solid var(--line2);padding-top:14px}
-.road li.now{border-top-color:var(--teal)}
-.road b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:5px;letter-spacing:0}
-.road b i{font-style:normal;font:600 9.5px/1 var(--mono);letter-spacing:.12em;color:var(--teal-dark);display:block;margin-bottom:6px}
-.road span{display:block;font-size:12.5px;color:var(--muted);line-height:1.7}
-.meta{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
-  margin-top:34px;border-top:1px solid var(--line);padding-top:18px;
-}
-.meta div{padding-right:18px}
-.meta div + div{border-left:1px solid var(--line);padding-left:18px}
-.meta b{display:block;font-size:14px;color:var(--ink);font-weight:700;margin-bottom:4px}
-.meta span{display:block;font-size:12px;color:var(--muted);line-height:1.6}
-.tip{
-  margin-top:26px;padding:14px 18px;background:var(--cream);
-  border-left:3px solid var(--cream-line);font-size:13px;line-height:1.75;color:#6b5c3f;
-}
-.tip b{color:#8a6a26}
-.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.jump a{
-  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);
-  background:#fff;color:var(--blue);font-size:12.5px;padding:9px 14px;border-radius:4px;
-}
-.jump a:hover{border-color:#b9c6d4;text-decoration:none;background:#fbfcfd}
-.jump a span{font-size:11px;color:#9aa7b4}
-
-/* ================= section sheet ================= */
-.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:4px;margin-top:20px;scroll-margin-top:76px}
-.sheet-in{padding:34px 52px 40px}
-.sheet-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:22px}
-.sheet-head .k{flex:0 0 100%}
-.sheet-head .time{margin-left:auto;font:400 10.5px/1 var(--mono);color:#a3aeb9;letter-spacing:.06em}
-h2{margin:0;font-size:23px;line-height:1.4;color:#0d2340;letter-spacing:-.005em;font-weight:700}
-h3{font-size:15.5px;color:var(--ink);margin:34px 0 12px;font-weight:700}
-h3 .en{font:500 10px/1 var(--mono);color:#a3aeb9;letter-spacing:.14em;margin-left:8px;text-transform:uppercase}
-p{margin:0 0 12px}
-.lead{font-size:16px;color:#3a4a5b;line-height:1.85}
-.small{font-size:12.5px;color:var(--muted);line-height:1.75}
-
-/* ================= components ================= */
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:6px}
-.trio .i{border-top:2px solid var(--line2);padding-top:14px}
-.trio .i:first-child{border-top-color:var(--teal)}
-.trio .n{font:600 10.5px/1 var(--mono);color:var(--teal-dark);letter-spacing:.12em;display:block;margin-bottom:9px}
-.trio h4{margin:0 0 7px;font-size:14.5px;color:var(--ink)}
-.trio p{margin:0;font-size:13.5px;line-height:1.78;color:var(--muted)}
-
-.kpi{display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.kpi div{padding:16px 0}
-.kpi div + div{border-left:1px solid var(--line);padding-left:20px}
-.kpi b{display:block;font-size:26px;font-weight:800;color:#0d2340;letter-spacing:-.02em;line-height:1}
-.kpi b i{font-size:12px;font-style:normal;font-weight:600;color:#5c7185}
-.kpi span{display:block;margin-top:7px;font-size:11.5px;color:var(--muted);line-height:1.5}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;margin-top:20px;overflow:hidden}
-.two > div{padding:20px 22px;background:#fbfcfd}
-.two > div + div{border-left:1px solid var(--line);background:#fff}
-.two .t{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--muted);display:block;margin-bottom:10px}
-.two .t.in{color:var(--teal-dark)}
-.two .t.out{color:#b06a3b}
-.two p{margin:0;font-size:13.8px;line-height:1.8;color:#42525f}
-
-/* tables */
-.tbl{margin-top:18px}
-.cap{font:400 11.5px/1.6 var(--mono);color:var(--muted);letter-spacing:.02em;margin:0 0 9px}
-.cap b{color:var(--ink);font-weight:600}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:540px;background:#fff}
-th{
-  text-align:left;padding:11px 16px;background:#f5f8fa;color:#5c7185;
-  font:600 11px/1.5 var(--mono);letter-spacing:.08em;border-bottom:1px solid var(--line2);
-  white-space:nowrap;
-}
-td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7;color:#42525f}
-tr:last-child td{border-bottom:0}
-td b{color:var(--ink)}
-td code{font:400 12px var(--mono);background:#f0f4f7;padding:1px 5px;border-radius:2px;color:#2f4a63}
-
-/* figure */
-figure{margin:22px 0 0}
-.fig{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 16px;overflow-x:auto}
-figure svg{display:block;width:100%;min-width:860px;height:auto}
-figcaption{margin-top:10px;font:400 11.5px/1.7 var(--mono);color:var(--muted)}
-figcaption b{color:var(--ink);font-weight:600}
-
-/* stage rows */
-.rows{border-top:1px solid var(--line);margin-top:16px}
-.rows .r{display:grid;grid-template-columns:118px 1fr;gap:22px;padding:14px 0;border-bottom:1px solid var(--line)}
-.rows dt{font:600 10.5px/1.5 var(--mono);color:var(--teal-dark);letter-spacing:.08em}
-.rows dt b{display:block;font:700 13.5px/1.5 var(--sans);color:var(--ink);letter-spacing:0;margin-bottom:2px}
-.rows dd{margin:0;font-size:13.8px;line-height:1.78;color:#42525f}
-
-/* agent cards */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-.cards .c{background:#fbfcfd;border:1px solid var(--line);border-radius:4px;padding:18px 18px 20px}
-.cards .c .k{font:500 10px/1 var(--mono);letter-spacing:.12em;color:#9aa7b4;display:block;margin-bottom:10px}
-.cards .c h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
-.cards .c p{margin:0;font-size:13px;line-height:1.75;color:var(--muted)}
-
-/* note */
-.note{margin-top:20px;padding:14px 18px;background:var(--blue-soft);border-left:3px solid var(--blue);font-size:13.5px;line-height:1.78;color:#3a4a5b}
-.note b{color:var(--ink)}
-
-/* plan */
-.plan{border:1px solid var(--line);border-radius:4px;margin-top:20px;background:#fff;overflow:hidden}
-.ptab{width:100%;table-layout:fixed;border-collapse:collapse;min-width:0}
-.ptab .c1{width:206px}
-.ptab th{
-  padding:11px 6px;text-align:center;background:#f5f8fa;color:#7b8794;
-  font:600 9.5px/1.4 var(--mono);letter-spacing:.04em;
-  border-left:1px solid var(--line);border-bottom:1px solid var(--line2);white-space:nowrap;
-}
-.ptab th:first-child{text-align:left;padding-left:16px;border-left:0;letter-spacing:.14em}
-.ptab td{padding:11px 6px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);vertical-align:middle}
-.ptab td:first-child{border-left:0;padding:11px 16px}
-.ptab tbody tr:last-child td{border-bottom:1px solid var(--line2)}
-.ptab .lab i{display:block;font:600 9.5px/1 var(--mono);color:var(--teal-dark);letter-spacing:.1em;font-style:normal;margin-bottom:4px}
-.ptab .lab b{display:block;font-size:12.5px;color:var(--ink);line-height:1.4;font-weight:700}
-.ptab .lab small{display:block;font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:3px}
-.ptab .b{display:block;height:9px;border-radius:1px;background:linear-gradient(90deg,#24507a,#1f5d8f)}
-.ptab .b.freeze{background:#cfd9e4}
-.ptab .b.future{background:linear-gradient(90deg,#1f5d8f,#2b8a8a)}
-.ptab .b.hatch{background:repeating-linear-gradient(45deg,#d9a441 0 3px,transparent 3px 6px);border:1px solid #d9a441}
-.ptab tfoot td{background:#f5f8fa;padding:10px 6px;text-align:center;font:500 9px/1.4 var(--mono);color:var(--blue);border-left:1px solid var(--line);border-top:1px solid var(--line2);border-bottom:0}
-.ptab tfoot td:first-child{text-align:left;padding-left:16px;letter-spacing:.14em;color:#7b8794;border-left:0}
-.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font:400 10.5px/1 var(--mono);color:var(--muted)}
-.legend i{display:inline-block;width:14px;height:4px;vertical-align:2px;margin-right:6px}
-
-/* decisions */
-.dec{border-top:1px solid var(--line2);margin-top:18px}
-.dec .d{display:grid;grid-template-columns:44px 1fr;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
-.dec .d .i{font:600 11px/1 var(--mono);color:var(--teal-dark);padding-top:4px}
-.dec h4{margin:0 0 7px;font-size:15px;color:var(--ink)}
-.dec p{margin:0 0 7px;font-size:13.8px;line-height:1.78;color:#42525f}
-.dec p:last-child{margin-bottom:0}
-.dec .q{font-size:12.8px;color:var(--muted)}
-.dec .q b{color:#8a5a20;font-weight:600}
-
-/* timeline */
-.tl{border-left:2px solid var(--line2);margin:20px 0 6px 6px;padding-left:22px}
-.tl .e{position:relative;padding-bottom:16px}
-.tl .e::before{content:"";position:absolute;left:-28px;top:7px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
-.tl .e b{display:block;font:600 11px/1.5 var(--mono);color:var(--blue);letter-spacing:.04em}
-.tl .e span{display:block;font-size:13.5px;color:#42525f;line-height:1.7}
-
-/* footer */
-.foot{max-width:1020px;margin:0 auto;padding:0 44px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 10.5px/1.7 var(--mono);color:#98a5b2;letter-spacing:.04em}
-
-/* print-only */
-.print-only{display:none}
-
-/* ================= responsive ================= */
-@media (max-width:1180px){
-  :root{--side:236px}
-  .sheet-in{padding:30px 34px 34px}
-  .cover-in{padding:36px 38px 34px}
-  .wrap{padding:22px 30px 70px}
-  .topbar{padding:0 30px}
-}
-@media (max-width:960px){
-  .side{position:static;width:auto;padding:20px 0 8px;background:#14304c}
-  .brand{padding:0 20px 16px}
-  .side nav{display:flex;overflow-x:auto;padding:0 12px 6px;gap:2px}
-  .side nav a{padding:8px 10px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap;font-size:12px}
-  .side nav a.on{border-left:0;border-bottom-color:#41c0ad;background:rgba(255,255,255,.06)}
-  .side .foot{display:none}
-  .main{margin-left:0}
-  .topbar{position:static;height:auto;padding:12px 20px}
-  .wrap{padding:18px 20px 60px}
-  .meta{grid-template-columns:1fr 1fr;gap:16px 0}
-  .meta div:nth-child(3){border-left:0;padding-left:0}
-  .kpi{grid-template-columns:1fr 1fr}
-  .kpi div:nth-child(3){border-left:0;padding-left:0}
-  .trio,.cards{grid-template-columns:1fr;gap:18px}
-  .two{grid-template-columns:1fr}
-  .two > div + div{border-left:0;border-top:1px solid var(--line)}
-  .rows .r{grid-template-columns:1fr;gap:5px}
-  .dec .d{grid-template-columns:1fr;gap:4px}
-  .sheet-in{padding:24px 20px 28px}
-  .cover-in{padding:26px 20px 24px}
-  h2{font-size:20px}
-}
-@media (max-width:560px){
-  .road{grid-template-columns:1fr;gap:16px}
-  .meta,.kpi{grid-template-columns:1fr}
-  .meta div + div,.kpi div + div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
-  table{min-width:440px;font-size:12.8px}
-  th,td{padding:10px 12px}
-  .phead,.prow,.pfoot{grid-template-columns:128px 1fr}
-  .ptab .c1{width:120px}
-  .ptab th,.ptab td{padding:8px 4px;font-size:9.5px}
-  .ptab .lab small{display:none}
-}
-
-/* ================= print ================= */
-@media print{
-  @page{size:A4;margin:16mm 14mm}
-  body{background:#fff;font-size:10pt;line-height:1.6}
-  .side,.topbar,.jump,.noprint{display:none!important}
-  .main{margin-left:0}
-  .wrap{max-width:100%;padding:0}
-  .cover{border:0;margin:0;page-break-after:always}
-  .cover-in{padding:0}
-  .sheet{border:0;margin:0;page-break-before:always}
-  .sheet:first-of-type{page-break-before:auto}
-  .sheet-in{padding:0}
-  figure,.tbl,.plan,.note,.cards .c,.two,.dec .d{page-break-inside:avoid}
-  .fig{padding:6px;border:1px solid #ccd}
-  figure svg{min-width:0}
-  table{min-width:0;font-size:8.4pt}
-  th{font-size:7pt;padding:5px 7px}
-  td{padding:6px 7px}
-  .phead,.prow,.pfoot{grid-template-columns:120px 1fr}
-  .ptab .c1{width:118px}
-  .ptab th,.ptab td{padding:5px 4px;font-size:6.6pt}
-  .ptab .lab{padding:5px 7px}
-  .ptab .lab b{font-size:8pt}
-  .ptab .lab small{font-size:6.2pt;margin-top:1px}
-  .ptab .lab i{font-size:6pt;margin-bottom:1px}
-  .ptab .b{height:5px}
-  .phead .l,.phead .r span,.pfoot .l,.pfoot .r span{padding:5px 3px;font-size:6.4pt}
-  .trk{padding:7px 0}
-  .bar{height:5px}
-  .ptab tfoot td{font-size:6.2pt;padding:5px 3px}
-  .screen-only{display:none!important}
-  .print-only{display:block!important}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-</style>
+<link rel="stylesheet" href="assets/report.css">
 </head>
 <body>
 
@@ -327,7 +15,7 @@ figcaption b{color:var(--ink);font-weight:600}
     <b>杜烨<span> / 毕设</span></b>
     <em>PROJECT EVIDENCE REPORT</em>
   </div>
-  <nav id="nav">
+  <nav class="nav" id="nav">
     <a href="#s01"><b>01</b>项目总览与执行摘要</a>
     <a href="#s02"><b>02</b>需求与技术目标</a>
     <a href="#s03"><b>03</b>系统架构与数据流</a>
@@ -341,7 +29,9 @@ figcaption b{color:var(--ink);font-weight:600}
     <a href="#s11"><b>11</b>过程记录与工作留痕</a>
     <a href="#s12"><b>12</b>参考文献与术语</a>
   </nav>
-  <div class="foot">v1.0 · 2026-11-29<br>阶段方案 · 不含实现</div>
+  <div class="side-foot">
+    v1.0 · 2026-11-29<br>阶段方案 · 不含实现
+  </div>
 </aside>
 
 <div class="main">
@@ -352,23 +42,33 @@ figcaption b{color:var(--ink);font-weight:600}
 
   <div class="wrap">
 
+    <!-- ================= COVER ================= -->
     <section class="cover">
-      <div class="bar"></div>
+      <div class="cover-rule"></div>
       <div class="cover-in">
         <p class="kick">单目视频 · 姿态估计 · 可解释评分</p>
         <h1>数字健身教练<em>基于姿态识别与运动分析的完整方案</em></h1>
         <p class="lede">以手机单目摄像头为输入，在端侧实时估计 33 个人体关键点，把「动作是否标准」量化为可解释的分项评分与纠错建议，再由大模型教练编排周期计划、以语音在训练中完成提示——形成「识别 → 评分 → 纠错 → 计划」的闭环，而非单点检测。</p>
 
         <ol class="road">
-          <li class="now"><b><i>NOW · 11/27 – 12/20</i>考研准备期，毕设冻结</b><span>不写代码、不调模型。仅保留每周 ≤2 小时的文献阅读与记录更新，保证考研结束后能立刻接上。</span></li>
-          <li><b><i>NEXT · 12/21 起</i>进入实现</b><span>基线跑通 → App 骨架与实时识别 → 评分校准与教练层；寒假 7 周是唯一能连续大块投入的窗口。</span></li>
-          <li><b><i>GOAL · 2027-05</i>系统与论文</b><span>完成可用系统、评测与论文，答辩。阶段与里程碑见 09 节。</span></li>
+          <li class="now">
+            <b><i>NOW · 11/27 – 12/20</i>考研准备期，毕设冻结</b>
+            <span>不写代码、不调模型。仅保留每周 ≤2 小时的文献阅读与记录更新，保证考研结束后能立刻接上。</span>
+          </li>
+          <li>
+            <b><i>NEXT · 12/21 起</i>进入实现</b>
+            <span>基线跑通 → App 骨架与实时识别 → 评分校准与教练层；寒假 7 周是唯一能连续大块投入的窗口。</span>
+          </li>
+          <li>
+            <b><i>GOAL · 2027-05</i>系统与论文</b>
+            <span>完成可用系统、评测与论文，答辩。阶段与里程碑见 09 节。</span>
+          </li>
         </ol>
 
         <div class="meta">
           <div><b>2026 年 11 月 29 日</b><span>报告核验日期</span></div>
           <div><b>方案 + 计划</b><span>不含已实现功能</span></div>
-          <div><b>独立离线 HTML</b><span>单文件 · 零外部依赖</span></div>
+          <div><b>独立离线 HTML</b><span>单页 · 无外部资源</span></div>
           <div><b>v1.0</b><span>版本 · 首次评审</span></div>
         </div>
 
@@ -377,36 +77,36 @@ figcaption b{color:var(--ink);font-weight:600}
         </div>
 
         <div class="jump">
-          <a href="#s01">阅读执行摘要 <span>→</span></a>
-          <a href="#s03">查看系统架构 <span>→</span></a>
-          <a href="#s05">查看评分方法 <span>→</span></a>
-          <a href="#s09">查看阶段计划 <span>→</span></a>
+          <a href="#s01">阅读执行摘要 <i>→</i></a>
+          <a href="#s03">查看系统架构 <i>→</i></a>
+          <a href="#s05">查看评分方法 <i>→</i></a>
+          <a href="#s09">查看阶段计划 <i>→</i></a>
         </div>
       </div>
     </section>
 
+    <!-- ================= 01 ================= -->
     <section class="sheet" id="s01">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">01 / 项目总览</p>
-          <h2>题目、目标与三个判断</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>题目、目标与三个判断<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">题目：<b>基于姿态识别和运动分析的数字健身教练的设计与实现</b>。一句话概括：让手机在本地看出动作是否标准，给出能照着改的建议，并按周安排训练。</p>
 
         <div class="trio">
-          <div class="i">
+          <div>
             <span class="n">01</span>
             <h4>不做检测，做闭环</h4>
             <p>关键点识别只是感知层。工作量在动作质量评分、错误归因和训练计划闭环上，这也是本课题与「画骨架」类作品的分界。</p>
           </div>
-          <div class="i">
+          <div>
             <span class="n">02</span>
             <h4>端侧实时，视频不出机</h4>
             <p>关键点估计跑在手机端，30fps、断网可用；大模型只接收结构化特征，不接收视频帧，隐私与带宽压力同时下降。</p>
           </div>
-          <div class="i">
+          <div>
             <span class="n">03</span>
             <h4>大模型是教练，不是聊天框</h4>
             <p>输入是已量化的分数与角度偏差，输出是可执行指令。不接通用闲聊，避免沦为「套壳对话」。</p>
@@ -430,18 +130,18 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 02 ================= -->
     <section class="sheet" id="s02">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">02 / 需求与技术目标</p>
-          <h2>七条需求与它们的落点</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>七条需求与它们的落点<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">需求在 11-20 的组会上确定。下表把它拆成七条可核验的条目，并标注每条落在系统的哪个模块——后续验收按这张表逐行对照。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 1</b>　需求条目与系统落点</p>
+          <p class="cap"><b>表 1</b>需求条目与系统落点</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:30%">需求条目</th><th>落在哪里</th></tr></thead>
@@ -472,109 +172,109 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 03 ================= -->
     <section class="sheet" id="s03">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">03 / 系统架构与数据流</p>
-          <h2>一条端侧主链路 + 一个云端教练</h2>
-          <span class="time">阅读 3 min</span>
+          <h2>一条端侧主链路 + 一个云端教练<span class="time">阅读 3 min</span></h2>
         </div>
 
         <figure class="screen-only">
           <div class="fig">
-            <svg viewBox="0 0 1200 398" role="img" aria-label="五段式架构：感知、特征、评分在端侧，教练在云端，产品层是 App">
+            <svg viewBox="0 0 1200 400" role="img" aria-label="五段式架构：感知、特征、评分在端侧，教练在云端，产品层是 App">
               <defs>
                 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,0 L10,5 L0,10 z" fill="#9fb0c0"/>
+                  <path d="M0,0 L10,5 L0,10 z" fill="#9db0c2"/>
                 </marker>
               </defs>
 
-              <g font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.6" fill="#8a97a5">
+              <g font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.6" fill="#8d9cae">
                 <text x="48" y="26">端侧 · 手机</text>
-                <line x1="150" y1="22" x2="700" y2="22" stroke="#dfe5eb"/>
+                <line x1="152" y1="22" x2="700" y2="22" stroke="#dfe5ec"/>
                 <text x="726" y="26">云端 · 可降级</text>
-                <line x1="872" y1="22" x2="926" y2="22" stroke="#dfe5eb"/>
+                <line x1="874" y1="22" x2="926" y2="22" stroke="#dfe5ec"/>
                 <text x="952" y="26">产品 · App</text>
-                <line x1="1082" y1="22" x2="1152" y2="22" stroke="#dfe5eb"/>
+                <line x1="1084" y1="22" x2="1152" y2="22" stroke="#dfe5ec"/>
               </g>
 
               <g>
-                <rect x="48" y="44" width="200" height="212" fill="#ffffff" stroke="#d9e0e8"/>
-                <text x="66" y="70" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a8b3bf">01</text>
-                <text x="66" y="98" font-size="16" font-weight="700" fill="#12243a">感知</text>
-                <line x1="66" y1="112" x2="230" y2="112" stroke="#eef1f4"/>
-                <text x="66" y="140" font-size="12.5" fill="#4a5866">手机摄像头 30fps</text>
-                <text x="66" y="162" font-size="12.5" fill="#4a5866">BlazePose 33 关键点</text>
-                <text x="66" y="184" font-size="12.5" fill="#4a5866">GPU delegate · 量化</text>
-                <text x="66" y="234" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1f9e8f">视频不出机</text>
+                <rect x="48" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="68" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">01</text>
+                <text x="68" y="102" font-size="16" font-weight="700" fill="#10233b">感知</text>
+                <line x1="68" y1="116" x2="228" y2="116" stroke="#eef1f5"/>
+                <text x="68" y="144" font-size="12.5" fill="#4a5b6c">手机摄像头 30fps</text>
+                <text x="68" y="166" font-size="12.5" fill="#4a5b6c">BlazePose 33 关键点</text>
+                <text x="68" y="188" font-size="12.5" fill="#4a5b6c">GPU delegate · 量化</text>
+                <text x="68" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">视频不出机</text>
               </g>
 
               <g>
-                <rect x="274" y="44" width="200" height="212" fill="#ffffff" stroke="#d9e0e8"/>
-                <text x="292" y="70" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a8b3bf">02</text>
-                <text x="292" y="98" font-size="16" font-weight="700" fill="#12243a">特征</text>
-                <line x1="292" y1="112" x2="456" y2="112" stroke="#eef1f4"/>
-                <text x="292" y="140" font-size="12.5" fill="#4a5866">关节角 · 角速度</text>
-                <text x="292" y="162" font-size="12.5" fill="#4a5866">幅度 · 对称 · 节奏</text>
-                <text x="292" y="184" font-size="12.5" fill="#4a5866">平滑与时序插值</text>
-                <text x="292" y="234" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1f9e8f">几何运算 &lt; 3ms</text>
+                <rect x="274" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="294" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">02</text>
+                <text x="294" y="102" font-size="16" font-weight="700" fill="#10233b">特征</text>
+                <line x1="294" y1="116" x2="454" y2="116" stroke="#eef1f5"/>
+                <text x="294" y="144" font-size="12.5" fill="#4a5b6c">关节角 · 角速度</text>
+                <text x="294" y="166" font-size="12.5" fill="#4a5b6c">幅度 · 对称 · 节奏</text>
+                <text x="294" y="188" font-size="12.5" fill="#4a5b6c">平滑与时序插值</text>
+                <text x="294" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">几何运算 &lt; 3ms</text>
               </g>
 
               <g>
-                <rect x="500" y="44" width="200" height="212" fill="#ffffff" stroke="#d9e0e8"/>
-                <text x="518" y="70" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a8b3bf">03</text>
-                <text x="518" y="98" font-size="16" font-weight="700" fill="#12243a">评分</text>
-                <line x1="518" y1="112" x2="682" y2="112" stroke="#eef1f4"/>
-                <text x="518" y="140" font-size="12.5" fill="#4a5866">动作分段 · 计数</text>
-                <text x="518" y="162" font-size="12.5" fill="#4a5866">规则 + 模板 DTW</text>
-                <text x="518" y="184" font-size="12.5" fill="#4a5866">分项分 → 综合分</text>
-                <text x="518" y="234" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1f9e8f">可解释 · 能归因</text>
+                <rect x="500" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="520" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">03</text>
+                <text x="520" y="102" font-size="16" font-weight="700" fill="#10233b">评分</text>
+                <line x1="520" y1="116" x2="680" y2="116" stroke="#eef1f5"/>
+                <text x="520" y="144" font-size="12.5" fill="#4a5b6c">动作分段 · 计数</text>
+                <text x="520" y="166" font-size="12.5" fill="#4a5b6c">规则 + 模板 DTW</text>
+                <text x="520" y="188" font-size="12.5" fill="#4a5b6c">分项分 → 综合分</text>
+                <text x="520" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">可解释 · 能归因</text>
               </g>
 
               <g>
-                <rect x="726" y="44" width="200" height="212" fill="#ffffff" stroke="#d9e0e8"/>
-                <rect x="726" y="44" width="200" height="4" fill="#1f5d8f"/>
-                <text x="744" y="70" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a8b3bf">04</text>
-                <text x="744" y="98" font-size="16" font-weight="700" fill="#12243a">教练</text>
-                <line x1="744" y1="112" x2="908" y2="112" stroke="#eef1f4"/>
-                <text x="744" y="140" font-size="12.5" fill="#4a5866">诊断 Agent + RAG</text>
-                <text x="744" y="162" font-size="12.5" fill="#4a5866">计划 Agent · 陪练 TTS</text>
-                <text x="744" y="184" font-size="12.5" fill="#4a5866">只收特征，不收视频</text>
-                <text x="744" y="234" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1f5d8f">失败 → 本地规则</text>
+                <rect x="726" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
+                <rect x="726" y="46" width="200" height="3" fill="#1c5683"/>
+                <text x="746" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">04</text>
+                <text x="746" y="102" font-size="16" font-weight="700" fill="#10233b">教练</text>
+                <line x1="746" y1="116" x2="906" y2="116" stroke="#eef1f5"/>
+                <text x="746" y="144" font-size="12.5" fill="#4a5b6c">诊断 Agent + RAG</text>
+                <text x="746" y="166" font-size="12.5" fill="#4a5b6c">计划 Agent · 陪练 TTS</text>
+                <text x="746" y="188" font-size="12.5" fill="#4a5b6c">只收特征，不收视频</text>
+                <text x="746" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">失败 → 本地规则</text>
               </g>
 
               <g>
-                <rect x="952" y="44" width="200" height="212" fill="#ffffff" stroke="#d9e0e8"/>
-                <text x="970" y="70" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a8b3bf">05</text>
-                <text x="970" y="98" font-size="16" font-weight="700" fill="#12243a">产品</text>
-                <line x1="970" y1="112" x2="1134" y2="112" stroke="#eef1f4"/>
-                <text x="970" y="140" font-size="12.5" fill="#4a5866">训练记录 · 趋势图</text>
-                <text x="970" y="162" font-size="12.5" fill="#4a5866">评估报告 · 动作库</text>
-                <text x="970" y="184" font-size="12.5" fill="#4a5866">课程 / 装备推荐位</text>
-                <text x="970" y="234" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1f5d8f">Flutter 双端</text>
+                <rect x="952" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="972" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">05</text>
+                <text x="972" y="102" font-size="16" font-weight="700" fill="#10233b">产品</text>
+                <line x1="972" y1="116" x2="1132" y2="116" stroke="#eef1f5"/>
+                <text x="972" y="144" font-size="12.5" fill="#4a5b6c">训练记录 · 趋势图</text>
+                <text x="972" y="166" font-size="12.5" fill="#4a5b6c">评估报告 · 动作库</text>
+                <text x="972" y="188" font-size="12.5" fill="#4a5b6c">课程 / 装备推荐位</text>
+                <text x="972" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">Flutter 双端</text>
               </g>
 
-              <g stroke="#c2cdd8" stroke-width="1.2">
-                <line x1="250" y1="150" x2="268" y2="150" marker-end="url(#ar)"/>
-                <line x1="476" y1="150" x2="494" y2="150" marker-end="url(#ar)"/>
-                <line x1="702" y1="150" x2="720" y2="150" marker-end="url(#ar)"/>
-                <line x1="928" y1="150" x2="946" y2="150" marker-end="url(#ar)"/>
+              <g stroke="#c4d0dc" stroke-width="1.2">
+                <line x1="250" y1="152" x2="268" y2="152" marker-end="url(#ar)"/>
+                <line x1="476" y1="152" x2="494" y2="152" marker-end="url(#ar)"/>
+                <line x1="702" y1="152" x2="720" y2="152" marker-end="url(#ar)"/>
+                <line x1="928" y1="152" x2="946" y2="152" marker-end="url(#ar)"/>
               </g>
 
-              <g font-size="11.5" fill="#6b7a88">
-                <line x1="48" y1="296" x2="1152" y2="296" stroke="#e8ecf0"/>
-                <text x="48" y="322">① 主链路全端侧，断网可用　② 视频帧不上传，只上传 {动作, 分项分, 角度偏差, 趋势}　③ 教练层失败时回落规则提示，不阻断训练</text>
-                <text x="48" y="348" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">DISPLAY FLOW　一帧 → 33 关键点 → 特征向量 → 一次动作（rep）→ 四个分项分 → 一条可执行提示 → 一份周报告</text>
-                <text x="48" y="370" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">UPGRADE PATH　ST-GCN / TCN 作为二期可选，规则与模板先跑通，保证「能解释」，再谈「更准」</text>
+              <g font-size="11.5" fill="#6f7f8f">
+                <line x1="48" y1="300" x2="1152" y2="300" stroke="#e9edf2"/>
+                <text x="48" y="326">① 主链路全端侧，断网可用　② 视频帧不上传，只上传 {动作, 分项分, 角度偏差, 趋势}　③ 教练层失败时回落规则提示，不阻断训练</text>
+                <text x="48" y="352" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">DISPLAY FLOW　一帧 → 33 关键点 → 特征向量 → 一次动作（rep）→ 四个分项分 → 一条可执行提示 → 一份周报告</text>
+                <text x="48" y="376" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">UPGRADE PATH　ST-GCN / TCN 作为二期可选，规则与模板先跑通，保证「能解释」，再谈「更准」</text>
               </g>
             </svg>
           </div>
-          <figcaption><b>图 1</b>　五段式架构。前三段在端侧，第四段在云端并可降级为本地规则，第五段为产品层。箭头方向即一次训练的实时数据流。</figcaption>
+          <figcaption><b>图 1</b>五段式架构。前三段在端侧，第四段在云端并可降级为本地规则，第五段为产品层。箭头方向即一次训练的实时数据流。</figcaption>
         </figure>
 
         <div class="print-only">
           <div class="tbl">
-            <p class="cap"><b>图 1</b>　五段式架构（文字版）</p>
+            <p class="cap"><b>图 1</b>五段式架构（文字版）</p>
             <table>
               <thead><tr><th style="width:92px">段</th><th>做什么</th><th style="width:112px">位置</th></tr></thead>
               <tbody>
@@ -599,28 +299,28 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 04 ================= -->
     <section class="sheet" id="s04">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">04 / 姿态识别与技术选型</p>
-          <h2>为什么走关键点路线，而不是检测框路线</h2>
-          <span class="time">阅读 3 min</span>
+          <h2>为什么走关键点路线，而不是检测框路线<span class="time">阅读 3 min</span></h2>
         </div>
 
         <p class="lead">当前流行的做法是先用目标检测框出人，再叠一个关键点模型。本课题不采用这条两段式路线，理由有三：</p>
 
         <div class="trio">
-          <div class="i">
+          <div>
             <span class="n">01</span>
             <h4>任务不需要框</h4>
             <p>我们只要「人 → 骨架」。BlazePose / MoveNet 直接输出关键点，少一层框回归，端侧更快、更省电；两段式的延迟是叠加的。</p>
           </div>
-          <div class="i">
+          <div>
             <span class="n">02</span>
             <h4>语义不在同一层</h4>
             <p>要识别的是「动作错误」，不是画面里的物体。把检测模型硬套到动作质量上，会变成「为了用模型而用模型」。</p>
           </div>
-          <div class="i">
+          <div>
             <span class="n">03</span>
             <h4>留了升级口子</h4>
             <p>后续若需多人 / 器械，再评估 RTMPose 或 YOLO-Pose。首期不引入，是为了不把工期卡在部署上。</p>
@@ -628,7 +328,7 @@ figcaption b{color:var(--ink);font-weight:600}
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 2</b>　技术选型对照（每个环节都比过才定）</p>
+          <p class="cap"><b>表 2</b>技术选型对照（每个环节都比过才定）</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:104px">环节</th><th>候选</th><th style="width:18%">选择</th><th style="width:32%">理由</th></tr></thead>
@@ -651,18 +351,18 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 05 ================= -->
     <section class="sheet" id="s05">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">05 / 动作评分与归因方法</p>
-          <h2>把「标准不标准」拆成四个可算的量</h2>
-          <span class="time">阅读 3 min</span>
+          <h2>把「标准不标准」拆成四个可算的量<span class="time">阅读 3 min</span></h2>
         </div>
 
         <p class="lead">评分的难点不是算出一个数，而是让这个数站得住：每一分都要能指回哪一帧、哪个关节，并且能用外部标注验证。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 3</b>　四维评分定义（初版权重，待标注数据校准）</p>
+          <p class="cap"><b>表 3</b>四维评分定义（初版权重，待标注数据校准）</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:16%">维度</th><th style="width:32%">怎么算</th><th style="width:26%">典型错误</th><th style="width:12%">权重</th></tr></thead>
@@ -683,7 +383,7 @@ figcaption b{color:var(--ink);font-weight:600}
         <p>不主张「绝对准」，主张「可校准」。做法是请 1–2 名持证教练对 200 条样本打分，与本系统分数计算 Spearman 相关与 ICC 一致性；论文只报这个实测数字，不报主观设定的准确率。权重与阈值按校准结果调整一次，并在报告中留痕。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 4</b>　与「只做检测」类作品的差别</p>
+          <p class="cap"><b>表 4</b>与「只做检测」类作品的差别</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:16%"></th><th>只做检测（常见做法）</th><th>本课题</th></tr></thead>
@@ -698,28 +398,28 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 06 ================= -->
     <section class="sheet" id="s06">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">06 / 大模型与 Agent 设计</p>
-          <h2>三个角色，一条输入输出契约</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>三个角色，一条输入输出契约<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">大模型在本系统里不承担感知，只承担「解释」与「编排」。它拿到的是已经量化好的特征，输出的是能照着做的指令——这条契约决定了它不是聊天框。</p>
 
         <div class="cards">
-          <div class="c">
+          <div>
             <span class="k">AGENT 01 · 二期</span>
             <h4>诊断 Agent</h4>
             <p>输入结构化 JSON（动作、四维分、关键帧角度偏差、历史同动作对比），输出「一句话结论 + 两条纠正 + 一条降阶替代动作」。RAG 检索教材与动作要领，引用可追溯。</p>
           </div>
-          <div class="c">
+          <div>
             <span class="k">AGENT 02 · 二期</span>
             <h4>计划 Agent</h4>
             <p>读上周完成率、主观疲劳、分项分变化，输出下周组数 / 次数 / 强度，并解释「为什么这样加量」。这是「分析」从单次动作升到周期的关键。</p>
           </div>
-          <div class="c">
+          <div>
             <span class="k">AGENT 03 · 一期末</span>
             <h4>陪练 Agent</h4>
             <p>训练中语音回合：报数、提醒「腰别塌」「下蹲再深一点」、组间倒计时。用系统 TTS，离线可用，不依赖网络。</p>
@@ -727,7 +427,7 @@ figcaption b{color:var(--ink);font-weight:600}
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 5</b>　输入输出契约（示意）</p>
+          <p class="cap"><b>表 5</b>输入输出契约（示意）</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:22%">字段</th><th>内容</th><th style="width:30%">约束</th></tr></thead>
@@ -748,18 +448,18 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 07 ================= -->
     <section class="sheet" id="s07">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">07 / 实时性与端侧预算</p>
-          <h2>单帧 25ms 以内，30fps 留有余量</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>单帧 25ms 以内，30fps 留有余量<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">实时性是端侧方案的硬约束。下表把一帧的预算逐段拆开，任何一段超支都能定位到具体环节，而不是笼统地说「有点卡」。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 6</b>　单帧耗时预算</p>
+          <p class="cap"><b>表 6</b>单帧耗时预算</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:22%">阶段</th><th style="width:15%">预算</th><th>做法</th></tr></thead>
@@ -780,16 +480,16 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 08 ================= -->
     <section class="sheet" id="s08">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">08 / 风险清单与对策</p>
-          <h2>五件最可能翻车的事</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>五件最可能翻车的事<span class="time">阅读 2 min</span></h2>
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 7</b>　风险、影响与对策</p>
+          <p class="cap"><b>表 7</b>风险、影响与对策</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:20%">风险</th><th style="width:17%">影响</th><th>对策</th></tr></thead>
@@ -798,7 +498,7 @@ figcaption b{color:var(--ink);font-weight:600}
                 <tr><td><b>遮挡、宽松衣物</b></td><td>关节缺失，分数不可信</td><td>时序插值补齐；只对可见关节计分，并在报告里标注该帧有效度</td></tr>
                 <tr><td><b>评分主观、缺乏权威性</b></td><td>分数站不住，评审被追问</td><td>外部标注 200 条，计算一致性（Spearman / ICC），作为效度证据写进论文</td></tr>
                 <tr><td><b>数据与版权</b></td><td>数据集不能商用 / 不能公开</td><td>优先公开集（UI-PRMD、KIMORE、Fitness-AQA）+ 自采补充；只报指标，不发布原始视频</td></tr>
-                <tr><td><b>时间被考研切碎</b></td><td>进度断档，寒假赶不上</td><td>12-20 前主动冻结并写进计划（§09）；冻结期只做每周 2 小时阅读与记录</td></tr>
+                <tr><td><b>时间被考研切碎</b></td><td>进度断档，寒假赶不上</td><td>12-20 前主动冻结并写进计划（09 节）；冻结期只做每周 2 小时阅读与记录</td></tr>
               </tbody>
             </table>
           </div>
@@ -810,12 +510,12 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 09 ================= -->
     <section class="sheet" id="s09">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">09 / 阶段计划与投入</p>
-          <h2>七个阶段，含明确的考研冻结窗口</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>七个阶段，含明确的考研冻结窗口<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">计划口径：<b>11.27–12.20 为考研准备期，开发暂停</b>，仅保留每周不超过 2 小时的文献阅读与记录更新；12 月 21 日起进入实现。</p>
@@ -832,35 +532,35 @@ figcaption b{color:var(--ink);font-weight:600}
             <tbody>
               <tr>
                 <td class="lab"><i>P0</i><b>考研冲刺（冻结）</b><small>毕设不推进，不写代码</small></td>
-                <td><i class="b freeze"></i></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                <td><span class="b freeze"></span></td><td></td><td></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P0′</i><b>轻量维护</b><small>≤2h/周：阅读 + 周记</small></td>
-                <td><i class="b hatch"></i></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                <td><span class="b hatch"></span></td><td></td><td></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P1</i><b>数据集与基线</b><small>BlazePose 跑通 + 3 动作规则评分</small></td>
-                <td></td><td><i class="b"></i></td><td></td><td></td><td></td><td></td><td></td>
+                <td></td><td><span class="b"></span></td><td></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P2</i><b>App 骨架与实时识别</b><small>相机 · 关键点 · 计数 · 记录</small></td>
-                <td></td><td></td><td><i class="b"></i></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td><span class="b"></span></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P3</i><b>评分校准 + 语音 + 教练</b><small>四维评分 · TTS · 诊断/计划 Agent</small></td>
-                <td></td><td></td><td></td><td><i class="b future"></i></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td><span class="b future"></span></td><td></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P4</i><b>联调与可用性测试</b><small>10 人实测 · 报告 · 推荐位</small></td>
-                <td></td><td></td><td></td><td></td><td><i class="b"></i></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td><span class="b"></span></td><td></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P5</i><b>评测与论文初稿</b><small>准确性 · 时延 · 一致性</small></td>
-                <td></td><td></td><td></td><td></td><td></td><td><i class="b"></i></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td><span class="b"></span></td><td></td>
               </tr>
               <tr>
                 <td class="lab"><i>P6</i><b>定稿与答辩</b><small>查重 · PPT · 演示视频</small></td>
-                <td></td><td></td><td></td><td></td><td></td><td></td><td><i class="b"></i></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td><span class="b"></span></td>
               </tr>
             </tbody>
             <tfoot>
@@ -873,14 +573,14 @@ figcaption b{color:var(--ink);font-weight:600}
         </div>
         <div class="legend screen-only">
           <span><i style="background:#cfd9e4"></i>主动冻结（考研）</span>
-          <span><i style="background:repeating-linear-gradient(45deg,#d9a441 0 3px,transparent 3px 6px);border:1px solid #d9a441"></i>低强度维护</span>
-          <span><i style="background:#24507a"></i>开发阶段</span>
-          <span><i style="background:#1f5d8f"></i>教练层（大模型）</span>
+          <span><i style="background:repeating-linear-gradient(45deg,#d3a04a 0 3px,transparent 3px 6px);border:1px solid #d3a04a"></i>低强度维护</span>
+          <span><i style="background:#245075"></i>开发阶段</span>
+          <span><i style="background:#1c5683"></i>教练层（大模型）</span>
         </div>
 
         <div class="print-only">
           <div class="tbl">
-            <p class="cap"><b>表 8</b>　阶段计划（文字版）</p>
+            <p class="cap"><b>表 8</b>阶段计划（文字版）</p>
             <table>
               <thead><tr><th style="width:128px">阶段</th><th style="width:104px">时间</th><th>交付物与里程碑</th></tr></thead>
               <tbody>
@@ -914,54 +614,54 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 10 ================= -->
     <section class="sheet" id="s10">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">10 / 待确认事项</p>
-          <h2>三个需要评审定调的问题</h2>
-          <span class="time">阅读 2 min</span>
+          <h2>三个需要评审定调的问题<span class="time">阅读 2 min</span></h2>
         </div>
 
         <p class="lead">以下三点各自有两个可选方向，直接决定寒假的开发重点。请在本次评审中明确，我按结论修改方案并留痕。</p>
 
         <div class="dec">
-          <div class="d">
+          <div>
             <div class="i">01</div>
             <div>
               <h4>评分标准的权威性如何界定？</h4>
               <p><b>方案 A：</b>公开数据集 + 1–2 名持证教练标注 200 条，报一致性指标（Spearman / ICC）。</p>
               <p><b>方案 B：</b>对接某一明确的标准体系（NSCA / ACE 的动作标准，或《国家学生体质健康标准》中的动作要求）来定义维度与阈值。</p>
-              <p class="q">影响：A 的周期短、可解释；B 的权威性强，但需要先取得标准文本并做映射。</p>
+              <p class="q"><b>影响：</b>A 的周期短、可解释；B 的权威性强，但需要先取得标准文本并做映射。</p>
             </div>
           </div>
-          <div class="d">
+          <div>
             <div class="i">02</div>
             <div>
               <h4>大模型的部署边界？</h4>
               <p><b>方案 A：</b>感知与评分全端侧，教练层调云端 LLM，只传结构化特征，断网降级为规则提示。</p>
               <p><b>方案 B：</b>教练也做端侧小模型，端侧更彻底，但生成质量与灵活性明显下降。</p>
-              <p class="q">影响：A 的寒假工作量为接口与提示词；B 需要额外的量化部署与效果验证。</p>
+              <p class="q"><b>影响：</b>A 的寒假工作量为接口与提示词；B 需要额外的量化部署与效果验证。</p>
             </div>
           </div>
-          <div class="d">
+          <div>
             <div class="i">03</div>
             <div>
               <h4>内容与商城模块做到多深？</h4>
               <p><b>方案 A：</b>一期只做课程与装备推荐位 + 外链，不做支付、库存、订单。</p>
               <p><b>方案 B：</b>做轻量交易闭环（下单 + 跳转支付），工作量显著增加。</p>
-              <p class="q">影响：A 满足「系统完整」的最低标准；B 需要额外 3–4 周并引入合规问题。</p>
+              <p class="q"><b>影响：</b>A 满足「系统完整」的最低标准；B 需要额外 3–4 周并引入合规问题。</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ================= 11 ================= -->
     <section class="sheet" id="s11">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">11 / 过程记录与工作留痕</p>
-          <h2>时间线与每周周记</h2>
-          <span class="time">阅读 1 min</span>
+          <h2>时间线与每周周记<span class="time">阅读 1 min</span></h2>
         </div>
 
         <p class="lead">本页同时充当过程记录：每次更新保留版本号与日期，改了什么写进周记表，形成可追溯的工作留痕。</p>
@@ -976,7 +676,7 @@ figcaption b{color:var(--ink);font-weight:600}
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 9</b>　周记（每周日 30 分钟，只写可验证的交付物）</p>
+          <p class="cap"><b>表 9</b>周记（每周日 30 分钟，只写可验证的交付物）</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:112px">周次</th><th>做了什么</th><th style="width:24%">卡在哪</th><th style="width:16%">下周</th></tr></thead>
@@ -992,16 +692,16 @@ figcaption b{color:var(--ink);font-weight:600}
       </div>
     </section>
 
+    <!-- ================= 12 ================= -->
     <section class="sheet" id="s12">
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">12 / 参考文献与术语</p>
-          <h2>阅读清单与关键词表</h2>
-          <span class="time">阅读 1 min</span>
+          <h2>阅读清单与关键词表<span class="time">阅读 1 min</span></h2>
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 10</b>　阅读清单（考研窗口内每周 1 篇，读完写一句「对方案的影响」）</p>
+          <p class="cap"><b>表 10</b>阅读清单（考研窗口内每周 1 篇，读完写一句「对方案的影响」）</p>
           <div class="tw">
             <table>
               <thead><tr><th style="width:52%">文献 / 资料</th><th style="width:26%">关注点</th><th>状态</th></tr></thead>
@@ -1020,12 +720,12 @@ figcaption b{color:var(--ink);font-weight:600}
 
         <h3>术语表<span class="en">Glossary</span></h3>
         <div class="cards">
-          <div class="c"><span class="k">KEY 01</span><h4>关键点 Keypoint</h4><p>33 个身体关节的二维坐标，是「姿态」的最小单位。</p></div>
-          <div class="c"><span class="k">KEY 02</span><h4>动作分段 Segmentation</h4><p>把连续帧切成一次完整重复（rep），是计数与评分的前提。</p></div>
-          <div class="c"><span class="k">KEY 03</span><h4>DTW</h4><p>动态时间规整：把快做与慢做的同一动作对齐后再比差异。</p></div>
-          <div class="c"><span class="k">KEY 04</span><h4>AQA</h4><p>Action Quality Assessment，动作质量评估，本课题的理论归属。</p></div>
-          <div class="c"><span class="k">KEY 05</span><h4>RAG</h4><p>检索增强生成：先检索教材，再让大模型基于检索结果作答。</p></div>
-          <div class="c"><span class="k">KEY 06</span><h4>端侧 On-device</h4><p>模型跑在手机上、不上云，换来低时延与隐私。</p></div>
+          <div><span class="k">KEY 01</span><h4>关键点 Keypoint</h4><p>33 个身体关节的二维坐标，是「姿态」的最小单位。</p></div>
+          <div><span class="k">KEY 02</span><h4>动作分段 Segmentation</h4><p>把连续帧切成一次完整重复（rep），是计数与评分的前提。</p></div>
+          <div><span class="k">KEY 03</span><h4>DTW</h4><p>动态时间规整：把快做与慢做的同一动作对齐后再比差异。</p></div>
+          <div><span class="k">KEY 04</span><h4>AQA</h4><p>Action Quality Assessment，动作质量评估，本课题的理论归属。</p></div>
+          <div><span class="k">KEY 05</span><h4>RAG</h4><p>检索增强生成：先检索教材，再让大模型基于检索结果作答。</p></div>
+          <div><span class="k">KEY 06</span><h4>端侧 On-device</h4><p>模型跑在手机上、不上云，换来低时延与隐私。</p></div>
         </div>
       </div>
     </section>
@@ -1038,36 +738,6 @@ figcaption b{color:var(--ink);font-weight:600}
   </div>
 </div>
 
-<script>
-(function(){
-  var nav = document.getElementById('nav');
-  var links = [].slice.call(nav.querySelectorAll('a'));
-  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
-  var last = -1;
-  function frame(){
-    var y = window.scrollY + 140, idx = 0;
-    for (var i = 0; i < secs.length; i++) {
-      if (secs[i] && secs[i].offsetTop <= y) idx = i;
-    }
-    if (document.documentElement.scrollHeight > window.innerHeight + 120 &&
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
-      idx = secs.length - 1;
-    }
-    if (idx !== last) {
-      last = idx;
-      links.forEach(function(l, i){ l.classList.toggle('on', i === idx); });
-    }
-  }
-  var tick = false;
-  window.addEventListener('scroll', function(){
-    if (!tick) { tick = true; requestAnimationFrame(function(){ frame(); tick = false; }); }
-  }, {passive:true});
-  window.addEventListener('resize', frame);
-  frame();
-
-  var pr = document.getElementById('print');
-  if (pr) pr.addEventListener('click', function(){ window.print(); });
-})();
-</script>
+<script src="assets/report.js" defer></script>
 </body>
 </html>

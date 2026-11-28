@@ -48,7 +48,7 @@
       <div class="cover-in">
         <p class="kick">单目视频 · 姿态估计 · 可解释评分</p>
         <h1>数字健身教练<em>基于姿态识别与运动分析的完整方案</em></h1>
-        <p class="lede">以手机单目摄像头为输入，在端侧实时估计 33 个人体关键点，把「动作是否标准」量化为可解释的分项评分与纠错建议，再由大模型教练编排周期计划、以语音在训练中完成提示——形成「识别 → 评分 → 纠错 → 计划」的闭环，而非单点检测。</p>
+        <p class="lede">以手机单目摄像头为输入：先用轻量检测器 RTMDet-nano 框出人体 ROI，再在 ROI 内用 RTMPose 估计关键点，把「动作是否标准」量化为可解释的分项评分与纠错建议，最后交由大模型教练编排周期计划、以语音在训练中完成提示——形成「检测 → 关键点 → 评分 → 纠错 → 计划」的闭环，而非单点检测。</p>
 
         <ol class="road">
           <li class="now">
@@ -115,7 +115,7 @@
 
         <div class="kpi">
           <div><b>30<i> fps</i></b><span>端侧实时目标</span></div>
-          <div><b>33</b><span>人体关键点（BlazePose）</span></div>
+          <div><b>2</b><span>级联：RTMDet 检测 → RTMPose 关键点</span></div>
           <div><b>4</b><span>评分维度：标准度 / 幅度 / 节奏 / 稳定</span></div>
           <div><b>3</b><span>教练 Agent 角色</span></div>
         </div>
@@ -149,7 +149,7 @@
                 <tr><td>交付形态为移动 App</td><td>Flutter 单代码库出 Android / iOS；首期 Android 真机为主，iOS 只保证兼容</td></tr>
                 <tr><td>是一个完整系统，而非算法演示</td><td>账号 · 动作库 · 训练计划 · 运动记录 · 评估报告 五个模块全部打通</td></tr>
                 <tr><td>包含记录、评价与内容推荐</td><td>记录：每次训练的关键指标曲线；评价：分项分 + 报告；推荐：课程 / 装备位 + 外链，一期不做支付</td></tr>
-                <tr><td>核心是实时的动作与运动识别</td><td>端侧 30fps 关键点 → 动作分段 → 计数 → 分项打分，主链路不依赖网络</td></tr>
+                <tr><td>核心是实时的动作与运动识别</td><td>端侧 RTMDet 检测 → RTMPose 关键点 → 动作分段 → 计数 → 分项打分，主链路不依赖网络</td></tr>
                 <tr><td>输出打分与改进建议</td><td>四维分项：标准度、幅度、节奏一致性、躯干稳定性；综合分 0–100，附「错在哪 + 怎么改」</td></tr>
                 <tr><td>训练中以语音反馈</td><td>TTS 语音教练：组间歇报数、动作变形即时提醒，训练中无需看屏幕</td></tr>
                 <tr><td>提供工具、教材与链接</td><td>RAG 知识库：动作要领、常见错误、替代动作、教材章节与视频外链</td></tr>
@@ -182,7 +182,7 @@
 
         <figure class="screen-only">
           <div class="fig">
-            <svg viewBox="0 0 1200 400" role="img" aria-label="五段式架构：感知、特征、评分在端侧，教练在云端，产品层是 App">
+            <svg viewBox="0 0 1200 400" role="img" aria-label="六段式架构：检测、关键点、特征、评分在端侧，教练在云端，产品层是 App">
               <defs>
                 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M0,0 L10,5 L0,10 z" fill="#9db0c2"/>
@@ -190,111 +190,125 @@
               </defs>
 
               <g font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.6" fill="#8d9cae">
-                <text x="48" y="26">端侧 · 手机</text>
-                <line x1="152" y1="22" x2="700" y2="22" stroke="#dfe5ec"/>
-                <text x="726" y="26">云端 · 可降级</text>
-                <line x1="874" y1="22" x2="926" y2="22" stroke="#dfe5ec"/>
-                <text x="952" y="26">产品 · App</text>
-                <line x1="1084" y1="22" x2="1152" y2="22" stroke="#dfe5ec"/>
+                <text x="21" y="26">端侧 · 手机</text>
+                <line x1="122" y1="22" x2="782" y2="22" stroke="#dfe5ec"/>
+                <text x="805" y="26">云端 · 可降级</text>
+                <line x1="892" y1="22" x2="976" y2="22" stroke="#dfe5ec"/>
+                <text x="1001" y="26">产品 · App</text>
+                <line x1="1076" y1="22" x2="1172" y2="22" stroke="#dfe5ec"/>
               </g>
 
               <g>
-                <rect x="48" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="68" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">01</text>
-                <text x="68" y="102" font-size="16" font-weight="700" fill="#10233b">感知</text>
-                <line x1="68" y1="116" x2="228" y2="116" stroke="#eef1f5"/>
-                <text x="68" y="144" font-size="12.5" fill="#4a5b6c">手机摄像头 30fps</text>
-                <text x="68" y="166" font-size="12.5" fill="#4a5b6c">BlazePose 33 关键点</text>
-                <text x="68" y="188" font-size="12.5" fill="#4a5b6c">GPU delegate · 量化</text>
-                <text x="68" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">视频不出机</text>
+                <rect x="21" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="39" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">01</text>
+                <text x="39" y="102" font-size="15" font-weight="700" fill="#10233b">检测</text>
+                <line x1="39" y1="116" x2="181" y2="116" stroke="#eef1f5"/>
+                <text x="39" y="144" font-size="12" fill="#4a5b6c">RTMDet-nano 320</text>
+                <text x="39" y="166" font-size="12" fill="#4a5b6c">人体框 + 置信度</text>
+                <text x="39" y="188" font-size="12" fill="#4a5b6c">每 3 帧更新</text>
+                <text x="39" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">框平滑 + 扩边</text>
               </g>
 
               <g>
-                <rect x="274" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="294" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">02</text>
-                <text x="294" y="102" font-size="16" font-weight="700" fill="#10233b">特征</text>
-                <line x1="294" y1="116" x2="454" y2="116" stroke="#eef1f5"/>
-                <text x="294" y="144" font-size="12.5" fill="#4a5b6c">关节角 · 角速度</text>
-                <text x="294" y="166" font-size="12.5" fill="#4a5b6c">幅度 · 对称 · 节奏</text>
-                <text x="294" y="188" font-size="12.5" fill="#4a5b6c">平滑与时序插值</text>
-                <text x="294" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">几何运算 &lt; 3ms</text>
+                <rect x="217" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="235" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">02</text>
+                <text x="235" y="102" font-size="15" font-weight="700" fill="#10233b">关键点</text>
+                <line x1="235" y1="116" x2="377" y2="116" stroke="#eef1f5"/>
+                <text x="235" y="144" font-size="12" fill="#4a5b6c">RTMPose-t · SimCC</text>
+                <text x="235" y="166" font-size="12" fill="#4a5b6c">17 / 26 关键点</text>
+                <text x="235" y="188" font-size="12" fill="#4a5b6c">ROI 内推理</text>
+                <text x="235" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">视频不出机</text>
               </g>
 
               <g>
-                <rect x="500" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="520" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">03</text>
-                <text x="520" y="102" font-size="16" font-weight="700" fill="#10233b">评分</text>
-                <line x1="520" y1="116" x2="680" y2="116" stroke="#eef1f5"/>
-                <text x="520" y="144" font-size="12.5" fill="#4a5b6c">动作分段 · 计数</text>
-                <text x="520" y="166" font-size="12.5" fill="#4a5b6c">规则 + 模板 DTW</text>
-                <text x="520" y="188" font-size="12.5" fill="#4a5b6c">分项分 → 综合分</text>
-                <text x="520" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">可解释 · 能归因</text>
+                <rect x="413" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="431" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">03</text>
+                <text x="431" y="102" font-size="15" font-weight="700" fill="#10233b">特征</text>
+                <line x1="431" y1="116" x2="573" y2="116" stroke="#eef1f5"/>
+                <text x="431" y="144" font-size="12" fill="#4a5b6c">关节角 · 角速度</text>
+                <text x="431" y="166" font-size="12" fill="#4a5b6c">幅度 · 对称 · 节奏</text>
+                <text x="431" y="188" font-size="12" fill="#4a5b6c">时序插值补缺</text>
+                <text x="431" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">几何运算 &lt; 3ms</text>
               </g>
 
               <g>
-                <rect x="726" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
-                <rect x="726" y="46" width="200" height="3" fill="#1c5683"/>
-                <text x="746" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">04</text>
-                <text x="746" y="102" font-size="16" font-weight="700" fill="#10233b">教练</text>
-                <line x1="746" y1="116" x2="906" y2="116" stroke="#eef1f5"/>
-                <text x="746" y="144" font-size="12.5" fill="#4a5b6c">诊断 Agent + RAG</text>
-                <text x="746" y="166" font-size="12.5" fill="#4a5b6c">计划 Agent · 陪练 TTS</text>
-                <text x="746" y="188" font-size="12.5" fill="#4a5b6c">只收特征，不收视频</text>
-                <text x="746" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">失败 → 本地规则</text>
+                <rect x="609" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="627" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">04</text>
+                <text x="627" y="102" font-size="15" font-weight="700" fill="#10233b">评分</text>
+                <line x1="627" y1="116" x2="769" y2="116" stroke="#eef1f5"/>
+                <text x="627" y="144" font-size="12" fill="#4a5b6c">动作分段 · 计数</text>
+                <text x="627" y="166" font-size="12" fill="#4a5b6c">规则 + 模板 DTW</text>
+                <text x="627" y="188" font-size="12" fill="#4a5b6c">分项分 → 综合分</text>
+                <text x="627" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">可解释 · 能归因</text>
               </g>
 
               <g>
-                <rect x="952" y="46" width="200" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="972" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">05</text>
-                <text x="972" y="102" font-size="16" font-weight="700" fill="#10233b">产品</text>
-                <line x1="972" y1="116" x2="1132" y2="116" stroke="#eef1f5"/>
-                <text x="972" y="144" font-size="12.5" fill="#4a5b6c">训练记录 · 趋势图</text>
-                <text x="972" y="166" font-size="12.5" fill="#4a5b6c">评估报告 · 动作库</text>
-                <text x="972" y="188" font-size="12.5" fill="#4a5b6c">课程 / 装备推荐位</text>
-                <text x="972" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">Flutter 双端</text>
+                <rect x="805" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <rect x="805" y="46" width="178" height="3" fill="#1c5683"/>
+                <text x="823" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">05</text>
+                <text x="823" y="102" font-size="15" font-weight="700" fill="#10233b">教练</text>
+                <line x1="823" y1="116" x2="965" y2="116" stroke="#eef1f5"/>
+                <text x="823" y="144" font-size="12" fill="#4a5b6c">诊断 Agent + RAG</text>
+                <text x="823" y="166" font-size="12" fill="#4a5b6c">计划 Agent · TTS</text>
+                <text x="823" y="188" font-size="12" fill="#4a5b6c">只收特征，不收视频</text>
+                <text x="823" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">失败 → 本地规则</text>
+              </g>
+
+              <g>
+                <rect x="1001" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
+                <text x="1019" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">06</text>
+                <text x="1019" y="102" font-size="15" font-weight="700" fill="#10233b">产品</text>
+                <line x1="1019" y1="116" x2="1161" y2="116" stroke="#eef1f5"/>
+                <text x="1019" y="144" font-size="12" fill="#4a5b6c">训练记录 · 趋势图</text>
+                <text x="1019" y="166" font-size="12" fill="#4a5b6c">评估报告 · 动作库</text>
+                <text x="1019" y="188" font-size="12" fill="#4a5b6c">课程 / 装备推荐位</text>
+                <text x="1019" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">Flutter 双端</text>
               </g>
 
               <g stroke="#c4d0dc" stroke-width="1.2">
-                <line x1="250" y1="152" x2="268" y2="152" marker-end="url(#ar)"/>
-                <line x1="476" y1="152" x2="494" y2="152" marker-end="url(#ar)"/>
-                <line x1="702" y1="152" x2="720" y2="152" marker-end="url(#ar)"/>
-                <line x1="928" y1="152" x2="946" y2="152" marker-end="url(#ar)"/>
+                <line x1="201" y1="152" x2="215" y2="152" marker-end="url(#ar)"/>
+                <line x1="397" y1="152" x2="411" y2="152" marker-end="url(#ar)"/>
+                <line x1="593" y1="152" x2="607" y2="152" marker-end="url(#ar)"/>
+                <line x1="789" y1="152" x2="803" y2="152" marker-end="url(#ar)"/>
+                <line x1="985" y1="152" x2="999" y2="152" marker-end="url(#ar)"/>
               </g>
 
               <g font-size="11.5" fill="#6f7f8f">
-                <line x1="48" y1="300" x2="1152" y2="300" stroke="#e9edf2"/>
-                <text x="48" y="326">① 主链路全端侧，断网可用　② 视频帧不上传，只上传 {动作, 分项分, 角度偏差, 趋势}　③ 教练层失败时回落规则提示，不阻断训练</text>
-                <text x="48" y="352" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">DISPLAY FLOW　一帧 → 33 关键点 → 特征向量 → 一次动作（rep）→ 四个分项分 → 一条可执行提示 → 一份周报告</text>
-                <text x="48" y="376" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">UPGRADE PATH　ST-GCN / TCN 作为二期可选，规则与模板先跑通，保证「能解释」，再谈「更准」</text>
+                <line x1="21" y1="300" x2="1179" y2="300" stroke="#e9edf2"/>
+                <text x="21" y="326">① 检测每 3 帧一次，中间帧复用上次的框与跟踪　② ROI 裁剪后再做关键点，框抖动用 EMA 平滑　③ 视频帧不出机，只上传结构化特征</text>
+                <text x="21" y="352" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">FLOW　一帧 → 人体框 → ROI 裁剪 → 关键点 → 特征 → 分项分 → 一条提示 → 一份周报告</text>
+                <text x="21" y="376" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">UPGRADE　多人可切 RTMO 单阶段；需要手指细节可换 33 点模型；ST-GCN / TCN 作为二期时序升级</text>
               </g>
             </svg>
           </div>
-          <figcaption><b>图 1</b>五段式架构。前三段在端侧，第四段在云端并可降级为本地规则，第五段为产品层。箭头方向即一次训练的实时数据流。</figcaption>
+          <figcaption><b>图 1</b>六段式架构。前三段（检测 / 关键点 / 特征）加评分为端侧，教练在云端并可降级，产品层是 App。箭头方向即一次训练的实时数据流。</figcaption>
         </figure>
 
         <div class="print-only">
           <div class="tbl">
-            <p class="cap"><b>图 1</b>五段式架构（文字版）</p>
+            <p class="cap"><b>图 1</b>六段式架构（文字版）</p>
             <table>
               <thead><tr><th style="width:92px">段</th><th>做什么</th><th style="width:112px">位置</th></tr></thead>
               <tbody>
-                <tr><td><b>1 感知</b></td><td>相机 30fps 取帧；BlazePose 直接输出 33 个关键点（自带人体检测，无需额外目标检测框）</td><td>端侧</td></tr>
-                <tr><td><b>2 特征</b></td><td>关节角、角速度、幅度、左右对称、节奏；时序插值补缺，只对可见关节计分</td><td>端侧</td></tr>
-                <tr><td><b>3 评分</b></td><td>动作分段与计数 → 四维打分 → 综合分，每一分可回溯到具体帧与关节</td><td>端侧</td></tr>
-                <tr><td><b>4 教练</b></td><td>诊断 Agent + RAG 解释与纠正；计划 Agent 按周编排；TTS 语音陪练</td><td>云端（可降级）</td></tr>
-                <tr><td><b>5 产品</b></td><td>训练记录与趋势、评估报告、动作库、课程与装备推荐位</td><td>App（Flutter）</td></tr>
+                <tr><td><b>1 检测</b></td><td>RTMDet-nano（320 输入）框出人体 ROI 与置信度；每 3 帧更新一次，中间帧复用并做 EMA 平滑、按 1.2 倍扩边</td><td>端侧</td></tr>
+                <tr><td><b>2 关键点</b></td><td>在 ROI 内跑 RTMPose-t（SimCC 头，17 / 26 点），视频帧不出机</td><td>端侧</td></tr>
+                <tr><td><b>3 特征</b></td><td>关节角、角速度、幅度、左右对称、节奏；时序插值补缺，只对可见关节计分</td><td>端侧</td></tr>
+                <tr><td><b>4 评分</b></td><td>动作分段与计数 → 四维打分 → 综合分，每一分可回溯到具体帧与关节</td><td>端侧</td></tr>
+                <tr><td><b>5 教练</b></td><td>诊断 Agent + RAG 解释与纠正；计划 Agent 按周编排；TTS 语音陪练</td><td>云端（可降级）</td></tr>
+                <tr><td><b>6 产品</b></td><td>训练记录与趋势、评估报告、动作库、课程与装备推荐位</td><td>App（Flutter）</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <h3>五段各自的职责<span class="en">Stages</span></h3>
+        <h3>六段各自的职责<span class="en">Stages</span></h3>
         <dl class="rows">
-          <div class="r"><dt><b>1 感知</b>SEE</dt><dd>相机取帧，BlazePose 直接给出 33 个关键点（自带人体检测，无需额外的目标检测框）。这是「看得见」的部分，也是与「只做检测」类作品重合的那一层。</dd></div>
-          <div class="r"><dt><b>2 特征</b>MEASURE</dt><dd>把坐标换算成与拍摄距离无关的量：膝踝角、髋角、躯干倾角、左右对称差、动作幅度、节拍间期。这一层决定后续能否「解释」。</dd></div>
-          <div class="r"><dt><b>3 评分</b>JUDGE</dt><dd>先切分动作（一次起立 = 1 rep），再按四维打分。规则 + 模板对齐（DTW）起步，保证每一分都能指回哪一帧、哪个关节。</dd></div>
-          <div class="r"><dt><b>4 教练</b>COACH</dt><dd>把分数和偏差翻译成人话：错在哪 → 为什么会错 → 给 1–2 个纠正动作；并按周编排计划、用 TTS 在组间播报。</dd></div>
-          <div class="r"><dt><b>5 产品</b>DELIVER</dt><dd>记录与趋势、评估报告、动作库、课程与装备推荐位。这是「完整系统」的骨架，也是工作量最容易注水的地方，因此先划边界。</dd></div>
+          <div class="r"><dt><b>1 检测</b>DETECT</dt><dd>RTMDet-nano 只做一件事：把人框出来。它给出人体框与置信度，同时提供距离/尺度线索——人离镜头越远，框越小，后续角度归一化越依赖这个尺度。为了不拖慢主链路，检测每 3 帧跑一次，中间帧复用上一次的框并做 EMA 平滑、按 1.2 倍扩边后再裁剪。</dd></div>
+          <div class="r"><dt><b>2 关键点</b>KEYPOINT</dt><dd>在裁剪出的 ROI 上跑 RTMPose-t。ROI 放大让远处人物也能落在有效分辨率内，这是加检测器最实在的算法收益；同时它把「画面里没人 / 人不完整」变成一个可判断的状态，用来给入镜提示。</dd></div>
+          <div class="r"><dt><b>3 特征</b>MEASURE</dt><dd>把坐标换算成与拍摄距离无关的量：膝踝角、髋角、躯干倾角、左右对称差、动作幅度、节拍间期。这一层决定后续能否「解释」。</dd></div>
+          <div class="r"><dt><b>4 评分</b>JUDGE</dt><dd>先切分动作（一次起立 = 1 rep），再按四维打分。规则 + 模板对齐（DTW）起步，保证每一分都能指回哪一帧、哪个关节。</dd></div>
+          <div class="r"><dt><b>5 教练</b>COACH</dt><dd>把分数和偏差翻译成人话：错在哪 → 为什么会错 → 给 1–2 个纠正动作；并按周编排计划、用 TTS 在组间播报。</dd></div>
+          <div class="r"><dt><b>6 产品</b>DELIVER</dt><dd>记录与趋势、评估报告、动作库、课程与装备推荐位。这是「完整系统」的骨架，也是工作量最容易注水的地方，因此先划边界。</dd></div>
         </dl>
       </div>
     </section>
@@ -304,26 +318,26 @@
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">04 / 姿态识别与技术选型</p>
-          <h2>为什么走关键点路线，而不是检测框路线<span class="time">阅读 3 min</span></h2>
+          <h2>为什么是「检测 + 关键点」两段式，以及为什么不用 YOLO<span class="time">阅读 3 min</span></h2>
         </div>
 
-        <p class="lead">当前流行的做法是先用目标检测框出人，再叠一个关键点模型。本课题不采用这条两段式路线，理由有三：</p>
+        <p class="lead">行业里最常见的做法是用 YOLO 系检测器框出人，再叠一个关键点模型。本课题同样走两段式，但检测器换成 <b>RTMDet</b>——结构一样，取舍不同，理由有三：</p>
 
         <div class="trio">
           <div>
             <span class="n">01</span>
-            <h4>任务不需要框</h4>
-            <p>我们只要「人 → 骨架」。BlazePose / MoveNet 直接输出关键点，少一层框回归，端侧更快、更省电；两段式的延迟是叠加的。</p>
+            <h4>和关键点同源</h4>
+            <p>RTMDet 与 RTMPose 同出 OpenMMLab：坐标系、预处理、后处理、导出工具链（MMDeploy）一致，两段拼接几乎没有胶水代码，也便于统一做量化。</p>
           </div>
           <div>
             <span class="n">02</span>
-            <h4>语义不在同一层</h4>
-            <p>要识别的是「动作错误」，不是画面里的物体。把检测模型硬套到动作质量上，会变成「为了用模型而用模型」。</p>
+            <h4>许可证干净</h4>
+            <p>RTMDet / RTMPose 为 Apache-2.0；YOLO 系（v5–v26）为 AGPL-3.0。毕设阶段都不影响，但一旦要商用或闭源分发，AGPL 会传染，这是要在选型时就避开的坑。</p>
           </div>
           <div>
             <span class="n">03</span>
-            <h4>留了升级口子</h4>
-            <p>后续若需多人 / 器械，再评估 RTMPose 或 YOLO-Pose。首期不引入，是为了不把工期卡在部署上。</p>
+            <h4>尺寸刚好</h4>
+            <p>nano 档约 0.7 GFLOPs 量级，320 输入在手机 CPU / GPU 上都留有余量；精度不够时再换 tiny 档，接口不变，只换权重。</p>
           </div>
         </div>
 
@@ -333,7 +347,8 @@
             <table>
               <thead><tr><th style="width:104px">环节</th><th>候选</th><th style="width:18%">选择</th><th style="width:32%">理由</th></tr></thead>
               <tbody>
-                <tr><td><b>姿态估计</b></td><td>BlazePose(33) / MoveNet(17) / RTMPose / YOLO-Pose</td><td>BlazePose 33 点</td><td>移动端成熟，单模型出检测 + 关键点；33 点含脚掌与手指，深蹲膝踝对齐、握法判断都要用</td></tr>
+                <tr><td><b>人体检测</b></td><td>RTMDet-nano / tiny / YOLO 系 / PicoDet / RF-DETR</td><td>RTMDet-nano（备选 tiny）</td><td>与 RTMPose 同源、Apache-2.0、320 输入在手机上留有余量；换 tiny 只换权重不改接口</td></tr>
+                <tr><td><b>关键点</b></td><td>RTMPose-t/s · BlazePose(33) · MoveNet(17) · YOLO-Pose</td><td>RTMPose-t（SimCC 头）</td><td>在 ROI 上推理精度稳；17 点够四维评分，需要手指细节时切 26 点或换 33 点模型</td></tr>
                 <tr><td><b>时序建模</b></td><td>纯几何规则 / DTW 模板 / ST-GCN / TCN / Transformer</td><td>规则 + DTW 起步</td><td>冷启动不需要标注数据，每一步可解释；ST-GCN 作为二期升级</td></tr>
                 <tr><td><b>评分</b></td><td>手工权重 / 学习排序 / AQA 回归模型</td><td>分项加权 + 标注校准</td><td>先保证「说得清」，再用标注数据校准权重与阈值</td></tr>
                 <tr><td><b>动作分段</b></td><td>阈值状态机 / 峰值检测 / 序列模型</td><td>角度阈值状态机</td><td>一次动作有明确起止相位，规则足够；误分段再用平滑与最小间隔约束修</td></tr>
@@ -346,7 +361,7 @@
         </div>
 
         <div class="note">
-          <b>关键点选型的一句依据：</b>17 点没有脚掌与手指，深蹲的踝关节对齐、推举的握法都判断不了；33 点带来的精度收益，大于模型体积增加的成本。
+          <b>检测器为什么每 3 帧才跑一次：</b>检测框在相邻帧之间几乎不变，逐帧检测属于浪费。做法是检测一次、跟踪（或直接复用）三帧，中间帧靠 EMA 平滑的框裁 ROI。这样检测的 6–8ms 被摊到 2–3ms，主链路才腾得出预算给关键点与渲染。
         </div>
       </div>
     </section>
@@ -464,10 +479,11 @@
             <table>
               <thead><tr><th style="width:22%">阶段</th><th style="width:15%">预算</th><th>做法</th></tr></thead>
               <tbody>
-                <tr><td>相机取帧</td><td>33 ms / 帧</td><td>1080p 采集、720p 推理，NV21 直接进管线，避免格式转换拷贝</td></tr>
-                <tr><td>姿态估计</td><td>≤ 15 ms</td><td>BlazePose lite + GPU delegate + int8 量化；隔帧检测、逐帧跟踪</td></tr>
+                <tr><td>相机取帧</td><td>33 ms / 帧</td><td>1080p 采集、720p 进管线，NV21 直送，避免格式转换拷贝</td></tr>
+                <tr><td>人体检测（RTMDet-nano）</td><td>≤ 8 ms<br><span class="small">每 3 帧一次，均摊 ≈3 ms</span></td><td>320×320 输入、int8 量化；三帧复用同一框并做 EMA 平滑，框按 1.2 倍扩边</td></tr>
+                <tr><td>关键点（RTMPose-t）</td><td>≤ 10 ms</td><td>只对 ROI 推理（192×256），ROI 为空的帧直接跳过，不做无谓计算</td></tr>
                 <tr><td>特征 + 评分</td><td>≤ 3 ms</td><td>纯几何运算，无矩阵求解，放在采集回调里同步跑</td></tr>
-                <tr><td>骨架渲染</td><td>≤ 5 ms</td><td>自绘 Canvas，仅画 33 点与必要连线，不做后处理滤镜</td></tr>
+                <tr><td>骨架渲染</td><td>≤ 5 ms</td><td>自绘 Canvas，仅画关键点与必要连线，不做后处理滤镜</td></tr>
                 <tr><td>语音 / 大模型</td><td>异步</td><td>独立线程 + 队列，永不阻塞主链路；超时直接丢弃提示</td></tr>
               </tbody>
             </table>
@@ -539,7 +555,7 @@
                 <td><span class="b hatch"></span></td><td></td><td></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
-                <td class="lab"><i>P1</i><b>数据集与基线</b><small>BlazePose 跑通 + 3 动作规则评分</small></td>
+                <td class="lab"><i>P1</i><b>数据集与基线</b><small>RTMDet + RTMPose 跑通 + 3 动作规则评分</small></td>
                 <td></td><td><span class="b"></span></td><td></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr>
@@ -585,7 +601,7 @@
               <thead><tr><th style="width:128px">阶段</th><th style="width:104px">时间</th><th>交付物与里程碑</th></tr></thead>
               <tbody>
                 <tr><td><b>考研冲刺（冻结）</b></td><td>11/27–12/20</td><td>毕设不推进；每周 ≤2h 阅读 + 周记</td></tr>
-                <tr><td><b>P1 数据集与基线</b></td><td>12/21–1/10</td><td>BlazePose 跑通 + 3 个动作的规则评分 → <b>M1 基线 Demo</b></td></tr>
+                <tr><td><b>P1 数据集与基线</b></td><td>12/21–1/10</td><td>RTMDet + RTMPose 跑通 + 3 个动作的规则评分 → <b>M1 基线 Demo</b></td></tr>
                 <tr><td><b>P2 App 骨架与实时识别</b></td><td>1/11–2/7</td><td>相机、关键点、计数、记录打通 → <b>M2 能对一次深蹲出分</b></td></tr>
                 <tr><td><b>P3 评分校准 + 语音 + 教练</b></td><td>2/8–2/28</td><td>四维评分、TTS、诊断 / 计划 Agent → <b>M3 语音教练可用</b></td></tr>
                 <tr><td><b>P4 联调与可用性测试</b></td><td>3/1–3/20</td><td>10 人实测、评估报告、推荐位 → <b>M4 中期检查</b></td></tr>
@@ -706,10 +722,12 @@
             <table>
               <thead><tr><th style="width:52%">文献 / 资料</th><th style="width:26%">关注点</th><th>状态</th></tr></thead>
               <tbody>
-                <tr><td>BlazePose：On-device Real-time Body Pose Tracking（Google, 2020）</td><td>33 点定义、端侧时延</td><td>待读</td></tr>
-                <tr><td>MoveNet / MediaPipe Pose 官方文档与移动端部署说明</td><td>GPU delegate、量化</td><td>待读</td></tr>
-                <tr><td>RTMPose：Real-Time Multi-Person Pose Estimation（2023）</td><td>多人扩展位</td><td>待读</td></tr>
-                <tr><td>ST-GCN：Spatial Temporal Graph Convolutional Networks（AAAI 2018）</td><td>骨架时序建模</td><td>待读</td></tr>
+                <tr><td>RTMDet：An Empirical Study of Designing Real-Time Object Detectors（OpenMMLab, 2022）</td><td>nano/tiny 档结构、Apache-2.0、导出流程</td><td>待读</td></tr>
+                <tr><td>RTMPose：Real-Time Multi-Person Pose Estimation based on MMPose（2023）</td><td>SimCC 头、ROI 输入、多人扩展</td><td>待读</td></tr>
+                <tr><td>MMDeploy 官方文档（Android / ONNX Runtime 部署示例）</td><td>两段模型的端侧串接</td><td>待读</td></tr>
+                <tr><td>BlazePose：On-device Real-time Body Pose Tracking（Google, 2020）</td><td>33 点定义，作为备选方案对比</td><td>待读</td></tr>
+                <tr><td>YOLO 系列许可证说明（AGPL-3.0）</td><td>选型时的合规约束</td><td>待读</td></tr>
+                <tr><td>ST-GCN：Spatial Temporal Graph Convolutional Networks（AAAI 2018）</td><td>骨架时序建模（二期）</td><td>待读</td></tr>
                 <tr><td>Fitness-AQA：健身动作错误理解数据集（2022）</td><td>错误类型体系</td><td>待读</td></tr>
                 <tr><td>UI-PRMD / KIMORE：康复与训练动作数据集</td><td>标注口径、评分效度</td><td>待读</td></tr>
                 <tr><td>动作质量评估（AQA）综述</td><td>评分方法全景</td><td>待读</td></tr>
@@ -720,7 +738,7 @@
 
         <h3>术语表<span class="en">Glossary</span></h3>
         <div class="cards">
-          <div><span class="k">KEY 01</span><h4>关键点 Keypoint</h4><p>33 个身体关节的二维坐标，是「姿态」的最小单位。</p></div>
+          <div><span class="k">KEY 01</span><h4>关键点 Keypoint</h4><p>17 / 26 个身体关节的二维坐标，是「姿态」的最小单位。</p></div>
           <div><span class="k">KEY 02</span><h4>动作分段 Segmentation</h4><p>把连续帧切成一次完整重复（rep），是计数与评分的前提。</p></div>
           <div><span class="k">KEY 03</span><h4>DTW</h4><p>动态时间规整：把快做与慢做的同一动作对齐后再比差异。</p></div>
           <div><span class="k">KEY 04</span><h4>AQA</h4><p>Action Quality Assessment，动作质量评估，本课题的理论归属。</p></div>

@@ -7,6 +7,71 @@
 <title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 阶段方案报告</title>
 <meta name="description" content="毕业设计阶段方案报告：题目界定、系统架构、姿态识别与评分方法、大模型设计、实时性预算、风险与阶段计划。">
 <link rel="stylesheet" href="assets/report.css">
+<!-- 阅读性微调：只增加留白与行距，不改配色、字体、版式结构；打印与窄屏保持原样 -->
+<style>
+@media screen and (min-width: 961px){
+  /* 版面留白 */
+  .sheet-in            { padding: 50px 60px 58px; }
+  .sheet-head          { margin-bottom: 34px; }
+  .cover-in            { padding: 56px 60px 50px; }
+
+  /* 正文节奏 */
+  p                    { margin: 0 0 17px; }
+  .lead                { line-height: 2; }
+  h2                   { line-height: 1.52; }
+  h3                   { margin: 48px 0 17px; }
+  .sheet-in > p        { max-width: 880px; }
+
+  /* 封面区块 */
+  .road                { margin-top: 38px; }
+  .road span           { line-height: 1.85; }
+  .meta                { margin-top: 44px; padding-top: 21px; }
+  .tip                 { margin-top: 34px; padding: 18px 22px; line-height: 1.9; }
+  .jump                { margin-top: 34px; }
+
+  /* 三栏 / 指标 */
+  .trio                { gap: 36px; }
+  .trio > div          { padding-top: 18px; }
+  .kpi > div           { padding: 22px 0; }
+  .kpi span            { margin-top: 10px; line-height: 1.65; }
+
+  /* 表格 */
+  .tbl                 { margin-top: 30px; }
+  .cap                 { margin-bottom: 13px; }
+  th                   { padding: 11px 18px 13px 0; }
+  td                   { padding: 17px 18px 17px 0; line-height: 1.88; }
+  .ptab td             { padding: 14px 6px; }
+  .ptab td:first-child { padding: 14px 18px; }
+  .ptab .lab small     { margin-top: 5px; line-height: 1.6; }
+
+  /* 图 */
+  figure               { margin-top: 32px; }
+  figcaption           { margin-top: 17px; line-height: 1.9; }
+
+  /* 列表 / 卡片 / 提示条 */
+  .rows .r             { padding: 20px 0; }
+  .rows dd             { line-height: 1.9; }
+  .cards               { gap: 20px; }
+  .cards > div         { padding: 22px 22px 24px; }
+  .cards p             { line-height: 1.9; }
+  .note                { margin-top: 28px; padding: 18px 22px; line-height: 1.92; }
+  .two > div           { padding: 24px 26px; }
+  .two p               { line-height: 1.92; }
+  .dec > div           { padding: 26px 0; }
+  .dec p               { line-height: 1.92; }
+  .tl .e               { padding-bottom: 20px; }
+  .tl .e span          { line-height: 1.85; }
+  .legend              { margin-top: 16px; }
+}
+
+@media screen and (max-width: 960px){
+  .sheet-in            { padding: 32px 24px 36px; }
+  p                    { margin-bottom: 15px; }
+  td                   { padding-top: 14px; padding-bottom: 14px; line-height: 1.85; }
+  .note                { padding: 16px 18px; line-height: 1.9; }
+  .rows .r             { padding: 17px 0; }
+}
+</style>
 </head>
 <body>
 

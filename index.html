@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 第一周进展报告 v2.0</title>
+<title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 第一周进展报告 v2.1</title>
 <meta name="description" content="毕业设计第一周进展报告：开发环境落地、技术路线复核、研究问题、评分与数据效度设计、12 天 M1 计划。">
 <style>
 /* =========================================================
@@ -416,7 +416,7 @@ figcaption b{margin-right:8px;color:var(--ink);font-weight:600}
 }
 
 /* =========================================================
-   v2.0 · 第一周进展报告：增量样式
+   v2.1 · 第一周进展报告：增量样式
    在 base.css（v1.0 版式）之上扩充，不改变原有色彩体系
    ========================================================= */
 
@@ -614,7 +614,7 @@ figure.diagram .figcap b{margin-right:8px;color:var(--ink);font-weight:600}
     <a href="#s10"><b>10</b>过程留痕</a>
   </nav>
   <div class="side-foot">
-    v2.0 · 2026-12-29<br>
+    v2.1 · 2026-12-29<br>
     第一周进展 · 环境 / 路线 / 评测
   </div>
 </aside>
@@ -646,19 +646,19 @@ figure.diagram .figcap b{margin-right:8px;color:var(--ink);font-weight:600}
           </li>
           <li>
             <b><i>GOAL · 2027-05</i>系统与论文</b>
-            <span>以「测得到、判得一致、反馈能改善」的证据链支撑答辩，再完成训练计划、教练层与移动端交付。</span>
+            <span>以「测得到、判得一致、反馈能改善」的证据链支撑答辩，再完成训练计划、教练层，交付可上线、含线上商城的 App。</span>
           </li>
         </ol>
 
         <div class="meta">
           <div><b>2026 · 12 · 29</b><span>报告编制日期</span></div>
           <div><b>12/24 – 12/29</b><span>本周统计区间</span></div>
-          <div><b>v2.0</b><span>版本 · 第一周进展</span></div>
+          <div><b>v2.1</b><span>版本 · 第一周进展（修订）</span></div>
           <div><b>12 天</b><span>距离 M1 算法基线</span></div>
         </div>
 
         <div class="tip">
-          <b>和上一版的关系：</b>v1.0（11-29）仍是需求与总方案；本版只报告新增进展与需要复核的判断。上一版中「移动 App、端侧推理、大模型教练」的终点不变；本版建议调整的是到达终点的顺序。
+          <b>和上一版的关系：</b>v1.0（11-29）仍是需求与总方案；本版只报告新增进展与需要复核的判断。上一版中「移动 App（含线上商城）、端侧推理、大模型教练」的终点不变；本版建议调整的是到达终点的顺序。<br><b>v2.1 修订：</b>明确最终成品是可上线的 App，内置线上商城（推广商城）；Web / PWA 仅作验证壳。
         </div>
 
         <div class="jump">
@@ -692,7 +692,7 @@ figure.diagram .figcap b{margin-right:8px;color:var(--ink);font-weight:600}
           <div>
             <span class="n">判断 01</span>
             <h4>路线：先跑通，再封装</h4>
-            <p>从「同时把 App、两段式模型、LLM 都做完」改为「先在浏览器验证感知—指标—反馈，再决定移动封装」。这不是降低终态，而是把最贵的风险提前。</p>
+            <p>从「同时把 App、两段式模型、LLM 都做完」改为「先在浏览器验证感知—指标—反馈，再统一封装成可上线的 App（含线上商城）」。这不是降低终态，而是把最贵的风险提前。</p>
           </div>
           <div>
             <span class="n">判断 02</span>
@@ -707,16 +707,16 @@ figure.diagram .figcap b{margin-right:8px;color:var(--ink);font-weight:600}
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 1</b>从 v1.0 到 v2.0：哪些变了，哪些没有变</p>
+          <p class="cap"><b>表 1</b>从 v1.0 到 v2.1：哪些变了，哪些没有变</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:16%">维度</th><th style="width:34%">v1.0 · 11-29</th><th>v2.0 · 12-29</th></tr></thead>
+              <thead><tr><th style="width:16%">维度</th><th style="width:34%">v1.0 · 11-29</th><th>v2.1 · 12-29</th></tr></thead>
               <tbody>
                 <tr><td><b>阶段</b></td><td>考研冻结期，v1.0 方案评审完成</td><td>12/24 起进入实现；本周完成环境、路线、评测三项开工件</td></tr>
                 <tr><td><b>感知起点</b></td><td>RTMDet-nano + RTMPose-t 两段式，直接作为首版</td><td>以 PoseLandmarker 33 点作为先验起点；RTMDet + RTMPose 保留为精度对照与升级路线，需做同片段对比</td></tr>
-                <tr><td><b>载体</b></td><td>Flutter 双端 App，端侧 30 fps</td><td>先用 Web / PWA 把算法链跑通；移动端封装形式待 1/2 前确认，最终仍要手机可用</td></tr>
+                <tr><td><b>载体</b></td><td>Flutter 双端 App，端侧 30 fps</td><td>先用 Web / PWA 把算法链跑通；终点已明确为可上线 App（含线上商城），M2 后统一封装</td></tr>
                 <tr><td><b>证据体系</b></td><td>四维评分 + 专家校准设想</td><td>RQ1 测量 → RQ2 评分一致性 → RQ3 反馈效果；先写阈值，再采数据</td></tr>
-                <tr><td><b>验收范围</b></td><td>最终 10 个动作；M1 基线定义较宽</td><td>最终范围不变；M1 只验收深蹲、俯卧撑、开合跳三条链，暂不接 LLM 与完整 UI</td></tr>
+                <tr><td><b>验收范围</b></td><td>最终 10 个动作；M1 基线定义较宽</td><td>最终范围不变；M1 只验收深蹲、俯卧撑、开合跳三条链，暂不接 LLM、商城与完整 UI</td></tr>
               </tbody>
             </table>
           </div>
@@ -897,7 +897,7 @@ $ code --version
           <div>
             <span class="k">WHY · 载体</span>
             <h4>Web 只是验证壳，不是终点</h4>
-            <p>先用 Windows 浏览器与现有 Node 环境把感知—指标—反馈跑通；移动端仍要可用。若最终交付必须是原生 App，在 M2 后统一做封装，避免第一周就背上构建链。</p>
+            <p>先用 Windows 浏览器与现有 Node 环境把感知—指标—反馈跑通；最终交付已明确为可上线的 App（含线上商城），M2 后统一封装，避免第一周就背上构建链。</p>
           </div>
           <div>
             <span class="k">WHY · 架构</span>
@@ -984,7 +984,7 @@ $ code --version
 
         <p class="note"><b>投影边界：</b>单目 2D 得到的是「图像平面关节角」，不是三维关节角；相机偏航、俯仰会改变读数。后续每个片段都记录机位，正面与侧面指标分开评估，论文中不使用「真实关节角」这类措辞。</p>
 
-        <p class="note"><b>这不是对 v1 的推翻：</b>「移动可用、端侧推理、隐私优先、不做单点检测」四条红线全部保留。改变的是先验证感知与评分，再决定 Web / PWA、Flutter 或原生封装的投入比例；该判断需在 1/2 前得到确认（见 09 节）。</p>
+        <p class="note"><b>这不是对 v1 的推翻：</b>「移动可用、端侧推理、隐私优先、不做单点检测」四条红线全部保留。改变的是先验证感知与评分，再统一封装成可上线的 App（含线上商城）；最终形态与商城范围已在 09 节明确。</p>
       </div>
     </section>
 
@@ -1244,9 +1244,9 @@ $ code --version
               <thead><tr><th style="width:13%">里程碑</th><th style="width:15%">日期</th><th style="width:32%">验收物</th><th>说明</th></tr></thead>
               <tbody>
                 <tr><td><b>M1</b></td><td>2027-01-10</td><td>算法基线：3 个动作的计数与指标</td><td>本版细化；先 Web 验证壳，不接 LLM</td></tr>
-                <tr><td><b>M2</b></td><td>2027-02-07</td><td>实时训练闭环：计分、反馈、记录</td><td>M2 后决定 Web / PWA / Flutter 的封装比例</td></tr>
+                <tr><td><b>M2</b></td><td>2027-02-07</td><td>实时训练闭环：计分、反馈、记录 + App 封装启动</td><td>M2 后统一封装为可上线 App，商城首版进入 M3–M4</td></tr>
                 <tr><td><b>M3</b></td><td>2027-02-28</td><td>评分校准与教练层：规则 TTS + LLM 周计划</td><td>H2 先成立，再启用 LLM</td></tr>
-                <tr><td><b>M4</b></td><td>2027-03-20</td><td>8–10 人可用性测试 / 中期检查</td><td>至少完成 RQ1–RQ2 的证据收集</td></tr>
+                <tr><td><b>M4</b></td><td>2027-03-20</td><td>App 上线（含商城首版）+ 8–10 人可用性测试 / 中期检查</td><td>至少完成 RQ1–RQ2 的证据收集</td></tr>
                 <tr><td><b>M5</b></td><td>2027-04-20</td><td>评测结果 + 论文初稿</td><td>报告真实结果与局限</td></tr>
                 <tr><td><b>M6</b></td><td>2027-05-15</td><td>定稿、答辩与演示</td><td>保留可复现的演示脚本</td></tr>
               </tbody>
@@ -1260,12 +1260,13 @@ $ code --version
             <table>
               <thead><tr><th style="width:23%">风险</th><th style="width:15%">影响</th><th>对策</th></tr></thead>
               <tbody>
-                <tr><td><b>M1 只剩 12 天，代码未开始</b></td><td>高</td><td>功能冻结：先不做登录、LLM、计划与完整 UI；以日级闸门推进，允许部分通过</td></tr>
+                <tr><td><b>M1 只剩 12 天，代码未开始</b></td><td>高</td><td>功能冻结：先不做登录、LLM、计划、商城与完整 UI；以日级闸门推进，允许部分通过</td></tr>
                 <tr><td><b>Web 帧率 / 浏览器兼容</b></td><td>高</td><td>先在演示机上测；720p、lite 模型、关闭不必要渲染；不达标即启用第 04 节回退顺序</td></tr>
                 <tr><td><b>单目视角与遮挡</b></td><td>中</td><td>质量门控；正面 / 侧面分开；记录机位；不把图像平面角当三维角</td></tr>
                 <tr><td><b>专家评分资源不足</b></td><td>高（RQ2）</td><td>1/2 前确认至少 1 名持证教练 / 体育教师 + 1 名受训盲评者；若没有，只能报运动学偏离与自一致性，不宣称效度</td></tr>
                 <tr><td><b>开发机 / 网络中断</b></td><td>中</td><td>每日压缩备份；Git 恢复后补提交；模型与 WASM 本地化，避免现场依赖网络</td></tr>
                 <tr><td><b>方便样本、结论外推</b></td><td>中</td><td>报告置信区间与样本构成；论文明确 exploratory，不做普遍性结论</td></tr>
+                <tr><td><b>商城 / UI 范围膨胀</b></td><td>中</td><td>一期商城只做课程 / 装备展示与下单入口，商品数据可配置；支付、库存、物流不纳入毕设范围；M1 冻结期内不启动商城开发</td></tr>
               </tbody>
             </table>
           </div>
@@ -1278,18 +1279,18 @@ $ code --version
       <div class="sheet-in">
         <div class="sheet-head">
           <p class="k">09 / 需要定调</p>
-          <h2>三个选择，决定 M1 能否按期通过<span class="time">阅读 2 min</span></h2>
+          <h2>两件定调 + 一件已定：决定 M1 能否按期通过<span class="time">阅读 2 min</span></h2>
         </div>
 
-        <p class="lead">下面三件事不是执行细节，而是会影响进度与论文能说什么的边界。建议在 1/2 前给出方向；否则按推荐路线继续，后续变更需要重排计划。</p>
+        <p class="lead">下面两件事需要定调；交付形态已在 v2.1 明确。它们都会影响进度与论文能说什么。建议在 1/2 前给出方向；否则按推荐路线继续，后续变更需要重排计划。</p>
 
         <div class="dec">
           <div>
             <div class="i">01</div>
             <div>
-              <h4>交付形态：Web / PWA 先行，还是原生 App 优先？</h4>
-              <p><b>推荐：</b>先用 Web / PWA 验证算法与训练闭环；如果最终必须交付原生 App，到 M2 后再统一封装。理由：当前 Windows 环境已完成 Python + Node 验证，Web 路线能在两天内暴露感知链问题；原生构建链会与算法验证争夺同一周时间。</p>
-              <p class="q"><b>影响：</b>若必须原生，从 M1 就要装 Flutter / Android 工具链，M1 动作数量需缩减，或整体里程碑后移。</p>
+              <h4>交付形态：最终交付可上线的 App（含线上商城）· 已明确</h4>
+              <p><b>已定方向（v2.1）：</b>最终成品是一个可上线的 App，内置线上商城；Web / PWA 只作为 M1–M2 的算法验证壳，M2 后统一封装。理由：当前 Windows 环境已完成 Python + Node 验证，Web 路线能在两天内暴露感知链问题；原生构建链与算法验证争夺同一周时间。</p>
+              <p class="q"><b>影响：</b>App 封装与线上商城进入 M2–M4 工作量；M1 仍只验收算法链，不在第一周同时塞 UI 与商城。</p>
             </div>
           </div>
           <div>
@@ -1310,7 +1311,7 @@ $ code --version
           </div>
         </div>
 
-        <p class="note"><b>默认路线：</b>若本周没有新的约束，按「Web / PWA 先行 + PoseLandmarker 先行 + 规则教练先行」执行。三个问题中任何一个改为相反方向，都需要重排 M1 范围并在下一次周记中留痕。</p>
+        <p class="note"><b>默认路线：</b>按「Web / PWA 先行 + PoseLandmarker 先行 + 规则教练先行」执行，终点是含线上商城的可上线 App。后两个问题中任何一个改为相反方向，都需要重排 M1 范围并在下一次周记中留痕。</p>
       </div>
     </section>
 
@@ -1332,7 +1333,7 @@ $ code --version
               <tbody>
                 <tr><td><b>v1.0 · 11/20–11/29</b></td><td>题目与范围、v1 方案、选型与实时预算、含考研窗口的计划</td><td>评分权威性与大模型边界待定</td><td>考研冻结</td></tr>
                 <tr><td><b>冻结 · 11/30–12/23</b></td><td>按 v1 计划冻结开发；考研结束后转段</td><td>无代码进度</td><td>12/24 开工</td></tr>
-                <tr><td><b>W1 · 12/24–12/29</b></td><td>环境核验、路线复核、RQ 与数据协议、12 天计划</td><td>姿态与评分代码未开始；Git / FFmpeg 未装</td><td>G1 感知烟测</td></tr>
+                <tr><td><b>W1 · 12/24–12/29</b></td><td>环境核验、路线复核、RQ 与数据协议、12 天计划；交付形态定稿（可上线 App + 线上商城）</td><td>姿态与评分代码未开始；Git / FFmpeg 未装</td><td>G1 感知烟测</td></tr>
                 <tr><td><b>W2 · 12/30–1/5</b></td><td><span class="small">（计划）</span>33 点烟测；深蹲状态机；pilot 片段</td><td>—</td><td>G2 初检</td></tr>
                 <tr><td><b>W3 · 1/6–1/10</b></td><td><span class="small">（计划）</span>三动作计数、质量门控、M1 演示</td><td>—</td><td>M1 评审</td></tr>
               </tbody>
@@ -1369,7 +1370,7 @@ $ code --version
   </div>
 
   <div class="foot">
-    <div>杜烨 · 基于姿态识别与运动分析的数字健身教练的设计与实现 · v2.0</div>
+    <div>杜烨 · 基于姿态识别与运动分析的数字健身教练的设计与实现 · v2.1</div>
     <div>2026-12-29 编制 · 2026-12-30 汇报</div>
   </div>
 </div>

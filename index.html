@@ -4,73 +4,594 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 阶段方案报告</title>
-<meta name="description" content="毕业设计阶段方案报告：题目界定、系统架构、姿态识别与评分方法、大模型设计、实时性预算、风险与阶段计划。">
-<link rel="stylesheet" href="assets/report.css">
-<!-- 阅读性微调：只增加留白与行距，不改配色、字体、版式结构；打印与窄屏保持原样 -->
+<title>杜烨 · 基于姿态识别和运动分析的数字健身教练 | 第一周进展报告 v2.0</title>
+<meta name="description" content="毕业设计第一周进展报告：开发环境落地、技术路线复核、研究问题、评分与数据效度设计、12 天 M1 计划。">
 <style>
-@media screen and (min-width: 961px){
-  /* 版面留白 */
-  .sheet-in            { padding: 50px 60px 58px; }
-  .sheet-head          { margin-bottom: 34px; }
-  .cover-in            { padding: 56px 60px 50px; }
+/* =========================================================
+   杜烨 · 毕业设计阶段方案报告
+   report.css — 版式与组件样式
+   ========================================================= */
 
-  /* 正文节奏 */
-  p                    { margin: 0 0 17px; }
-  .lead                { line-height: 2; }
-  h2                   { line-height: 1.52; }
-  h3                   { margin: 48px 0 17px; }
-  .sheet-in > p        { max-width: 880px; }
+/* ---------- design tokens ---------- */
+:root{
+  --navy:#0f2c46;
+  --navy-2:#163a59;
+  --navy-3:#0a2033;
+  --ink:#10233b;
+  --body:#3d4e60;
+  --muted:#78879a;
+  --line:#e5e9ef;
+  --line-2:#d2dae3;
+  --bg:#f2f4f7;
+  --sheet:#ffffff;
 
-  /* 封面区块 */
-  .road                { margin-top: 38px; }
-  .road span           { line-height: 1.85; }
-  .meta                { margin-top: 44px; padding-top: 21px; }
-  .tip                 { margin-top: 34px; padding: 18px 22px; line-height: 1.9; }
-  .jump                { margin-top: 34px; }
+  --blue:#1c5683;
+  --blue-soft:#eef3f8;
+  --teal:#1a8f82;
+  --teal-dark:#147266;
+  --cream:#faf5e9;
+  --cream-line:#e4d3a8;
 
-  /* 三栏 / 指标 */
-  .trio                { gap: 36px; }
-  .trio > div          { padding-top: 18px; }
-  .kpi > div           { padding: 22px 0; }
-  .kpi span            { margin-top: 10px; line-height: 1.65; }
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
 
-  /* 表格 */
-  .tbl                 { margin-top: 30px; }
-  .cap                 { margin-bottom: 13px; }
-  th                   { padding: 11px 18px 13px 0; }
-  td                   { padding: 17px 18px 17px 0; line-height: 1.88; }
-  .ptab td             { padding: 14px 6px; }
-  .ptab td:first-child { padding: 14px 18px; }
-  .ptab .lab small     { margin-top: 5px; line-height: 1.6; }
-
-  /* 图 */
-  figure               { margin-top: 32px; }
-  figcaption           { margin-top: 17px; line-height: 1.9; }
-
-  /* 列表 / 卡片 / 提示条 */
-  .rows .r             { padding: 20px 0; }
-  .rows dd             { line-height: 1.9; }
-  .cards               { gap: 20px; }
-  .cards > div         { padding: 22px 22px 24px; }
-  .cards p             { line-height: 1.9; }
-  .note                { margin-top: 28px; padding: 18px 22px; line-height: 1.92; }
-  .two > div           { padding: 24px 26px; }
-  .two p               { line-height: 1.92; }
-  .dec > div           { padding: 26px 0; }
-  .dec p               { line-height: 1.92; }
-  .tl .e               { padding-bottom: 20px; }
-  .tl .e span          { line-height: 1.85; }
-  .legend              { margin-top: 16px; }
+  --side:264px;
+  --shell:1280px;
+  --measure:860px;
 }
 
-@media screen and (max-width: 960px){
-  .sheet-in            { padding: 32px 24px 36px; }
-  p                    { margin-bottom: 15px; }
-  td                   { padding-top: 14px; padding-bottom: 14px; line-height: 1.85; }
-  .note                { padding: 16px 18px; line-height: 1.9; }
-  .rows .r             { padding: 17px 0; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--body);
+  font:16px/1.85 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
 }
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:2px}
+::selection{background:#cfe2f1;color:var(--ink)}
+img,svg{max-width:100%}
+
+/* ---------- sidebar ---------- */
+.side{
+  position:fixed;inset:0 auto 0 0;width:var(--side);z-index:40;
+  display:flex;flex-direction:column;overflow-y:auto;
+  padding:32px 0 24px;
+  color:#c2d2e1;
+  background:linear-gradient(178deg,#123350 0%,#102c45 52%,#0b2135 100%);
+  scrollbar-width:thin;scrollbar-color:#2a4a66 transparent;
+}
+.side::-webkit-scrollbar{width:6px}
+.side::-webkit-scrollbar-thumb{background:#2a4a66;border-radius:3px}
+
+.brand{padding:0 24px 22px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand b{display:block;font-size:20px;font-weight:700;color:#fff;line-height:1.2;letter-spacing:.01em}
+.brand b span{color:#3fb8a6}
+.brand em{display:block;margin-top:9px;font:500 9px/1.6 var(--mono);font-style:normal;letter-spacing:.22em;color:#87a1b8}
+
+.nav{padding:16px 0 8px}
+.nav a{
+  display:flex;align-items:baseline;gap:11px;
+  padding:8px 20px 8px 22px;
+  font-size:12.8px;line-height:1.55;color:#aec1d3;
+  border-left:2px solid transparent;
+}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.04);text-decoration:none}
+.nav a b{flex:0 0 18px;font:500 10px/1.6 var(--mono);letter-spacing:.04em;color:#6d869e}
+.nav a.on{color:#fff;background:rgba(255,255,255,.08);border-left-color:#3fb8a6}
+.nav a.on b{color:#93d6cc}
+
+.side-foot{
+  margin-top:auto;padding:18px 24px 0;
+  border-top:1px solid rgba(255,255,255,.09);
+  font:400 9.5px/1.8 var(--mono);letter-spacing:.05em;color:#68819a;
+}
+
+/* ---------- main column ---------- */
+.main{margin-left:var(--side);min-height:100vh}
+
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:56px;padding:0 40px;
+  background:rgba(242,244,247,.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.crumb{font:400 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  padding:9px 14px;border:1px solid var(--line-2);border-radius:3px;
+  background:#fff;color:var(--blue);
+  font:500 12px/1 var(--sans);
+  transition:border-color .15s,background .15s;
+}
+.btn:hover{border-color:#b4c3d3;background:#fbfcfd}
+
+/* ---------- shell ---------- */
+/* each block is a white sheet on the grey page; content inside is wide,
+   but running text is capped by --measure for readability */
+.wrap{max-width:var(--shell);margin:0 auto;padding:24px 40px 96px}
+
+/* ---------- cover ---------- */
+.cover{background:var(--sheet);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.cover-rule{height:3px;background:linear-gradient(90deg,var(--blue) 0%,var(--blue) 58%,var(--teal) 100%)}
+.cover-in{padding:52px 60px 44px}
+
+.kick{
+  margin:0;
+  font:600 10.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;
+  color:var(--teal-dark);
+}
+h1{
+  margin:22px 0 0;
+  font-family:var(--serif);
+  font-size:clamp(30px,3.6vw,50px);
+  font-weight:700;line-height:1.28;letter-spacing:.01em;
+  color:#0b2138;
+}
+h1 em{display:block;font-style:normal;font-size:.82em;color:#2b4258;margin-top:6px}
+.lede{
+  margin:24px 0 0;max-width:820px;
+  font-size:16.5px;line-height:1.9;color:#45586b;
+}
+
+/* now / next / goal */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:34px 0 0;padding:0;list-style:none}
+.road li{border-top:1px solid var(--line-2);padding-top:15px}
+.road li.now{border-top:2px solid var(--teal);padding-top:14px}
+.road b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5}
+.road b i{display:block;margin-bottom:7px;font:600 9px/1 var(--mono);font-style:normal;letter-spacing:.16em;color:var(--teal-dark)}
+.road span{display:block;margin-top:5px;font-size:12.5px;line-height:1.75;color:var(--muted)}
+
+/* meta strip */
+.meta{display:grid;grid-template-columns:repeat(4,1fr);margin:38px 0 0;border-top:1px solid var(--line);padding-top:18px}
+.meta > div{padding-right:20px}
+.meta > div + div{border-left:1px solid var(--line);padding-left:20px}
+.meta b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+.meta span{display:block;margin-top:3px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+
+/* reading note */
+.tip{
+  margin-top:28px;padding:15px 20px;
+  background:var(--cream);border-left:3px solid var(--cream-line);
+  font-size:13px;line-height:1.8;color:#6a5b3e;
+}
+.tip b{color:#8a6a26}
+
+/* jump buttons */
+.jump{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.jump a{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border:1px solid var(--line-2);border-radius:3px;
+  background:#fff;color:var(--blue);font-size:12.5px;
+}
+.jump a:hover{border-color:#b4c3d3;background:#fbfcfd;text-decoration:none}
+.jump a i{font-style:normal;color:#9fb0c0}
+
+/* ---------- section sheet ---------- */
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:3px;margin-top:18px;scroll-margin-top:74px}
+.sheet-in{padding:40px 60px 46px}
+
+.sheet-head{margin-bottom:26px}
+.sheet-head .k{margin:0;font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--teal-dark)}
+.sheet-head h2{margin:12px 0 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1000px}
+h2{font-size:clamp(20px,2.1vw,25px);font-weight:700;line-height:1.42;letter-spacing:-.005em;color:#0b2138}
+h2 .time{margin-left:auto;font:400 10px/1 var(--mono);letter-spacing:.06em;color:#a4b0bd}
+
+h3{margin:38px 0 14px;font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.5}
+h3 .en{margin-left:9px;font:500 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#a4b0bd}
+
+p{margin:0 0 13px}
+.lead{max-width:var(--measure);font-size:15.5px;line-height:1.9;color:#3b4c5e}
+.sheet-in > p{max-width:var(--measure)}
+.small{font-size:12.5px;line-height:1.75;color:var(--muted)}
+code{font:400 12.5px var(--mono);background:#eef2f6;padding:1px 5px;border-radius:2px;color:#2c4a66}
+
+/* ---------- trio (three points) ---------- */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:6px}
+.trio > div{border-top:1px solid var(--line-2);padding-top:16px}
+.trio > div:first-child{border-top:2px solid var(--teal);padding-top:15px}
+.trio .n{display:block;margin-bottom:10px;font:600 9.5px/1 var(--mono);letter-spacing:.16em;color:var(--teal-dark)}
+.trio h4{margin:0 0 8px;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.55}
+.trio p{margin:0;font-size:13.5px;line-height:1.8;color:var(--muted)}
+
+/* ---------- kpi strip ---------- */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi > div{padding:18px 0}
+.kpi > div + div{border-left:1px solid var(--line);padding-left:22px}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1;letter-spacing:-.02em;color:#0b2138}
+.kpi b i{font-size:12px;font-style:normal;font-weight:600;color:#5b7285}
+.kpi span{display:block;margin-top:8px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+
+/* ---------- two-column in/out ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.two > div{padding:22px 24px}
+.two > div:first-child{background:#fbfcfd;border-right:1px solid var(--line)}
+.two .t{display:block;margin-bottom:11px;font:600 9.5px/1 var(--mono);letter-spacing:.16em}
+.two .t.in{color:var(--teal-dark)}
+.two .t.out{color:#a8602f}
+.two p{margin:0;font-size:13.5px;line-height:1.85;color:#42525f}
+
+/* ---------- tables ---------- */
+.tbl{margin-top:22px}
+.cap{margin:0 0 10px;font:400 11px/1.6 var(--mono);letter-spacing:.03em;color:var(--muted)}
+.cap b{margin-right:8px;color:var(--ink);font-weight:600}
+.tw{overflow-x:auto;border-top:1.5px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{
+  padding:9px 18px 9px 0;text-align:left;
+  border-bottom:1px solid var(--line-2);
+  font:600 9.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8292a4;
+  white-space:nowrap;vertical-align:bottom;
+}
+td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.75;color:#42525f}
+th + th,td + td{padding-left:18px}
+tr:last-child td{border-bottom:1px solid var(--line-2)}
+td b{color:var(--ink)}
+
+/* ---------- figure ---------- */
+figure{margin:26px -60px 0;padding:26px 60px 20px;background:#fafbfc;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+figure .fig{overflow-x:auto}
+figure svg{display:block;width:100%;height:auto}
+figcaption{margin-top:14px;font:400 11px/1.7 var(--mono);letter-spacing:.02em;color:var(--muted)}
+figcaption b{margin-right:8px;color:var(--ink);font-weight:600}
+
+/* ---------- stage rows ---------- */
+.rows{margin-top:18px;border-top:1px solid var(--line)}
+.rows .r{display:grid;grid-template-columns:132px 1fr;gap:26px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rows dt{font:600 9.5px/1.6 var(--mono);letter-spacing:.12em;color:var(--teal-dark)}
+.rows dt b{display:block;margin-bottom:2px;font:700 13.5px/1.5 var(--sans);letter-spacing:0;color:var(--ink)}
+.rows dd{margin:0;font-size:13.5px;line-height:1.85;color:#42525f}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.cards > div{padding:20px;border:1px solid var(--line);border-radius:3px;background:#fbfcfd}
+.cards .k{display:block;margin-bottom:11px;font:500 9px/1 var(--mono);letter-spacing:.16em;color:#9aa9b7}
+.cards h4{margin:0 0 9px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.5}
+.cards p{margin:0;font-size:12.8px;line-height:1.8;color:var(--muted)}
+
+/* ---------- note ---------- */
+.note{
+  margin-top:22px;padding:15px 20px;
+  background:var(--blue-soft);border-left:3px solid var(--blue);
+  font-size:13px;line-height:1.85;color:#3a4b5c;
+}
+.note b{color:var(--ink)}
+
+/* ---------- plan (table timeline) ---------- */
+.plan{margin-top:22px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ptab{width:100%;table-layout:fixed;border-collapse:collapse;min-width:640px}
+.ptab .c1{width:212px}
+.ptab th{
+  padding:11px 6px;text-align:center;background:#f6f8fa;color:#7d8c9d;
+  border-left:1px solid var(--line);border-bottom:1px solid var(--line-2);
+  font:600 9px/1.5 var(--mono);letter-spacing:.05em;
+}
+.ptab th:first-child{text-align:left;padding-left:18px;border-left:0;letter-spacing:.16em}
+.ptab td{padding:12px 6px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);vertical-align:middle}
+.ptab td:first-child{border-left:0;padding:12px 18px}
+.ptab tbody tr:last-child td{border-bottom:1px solid var(--line-2)}
+.ptab .lab i{display:block;margin-bottom:4px;font:600 9px/1 var(--mono);font-style:normal;letter-spacing:.14em;color:var(--teal-dark)}
+.ptab .lab b{display:block;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--ink)}
+.ptab .lab small{display:block;margin-top:3px;font-size:10px;line-height:1.5;color:var(--muted)}
+.ptab .b{display:block;height:8px;border-radius:1px;background:linear-gradient(90deg,#245075,#1c5683)}
+.ptab .b.freeze{background:#cfd9e4}
+.ptab .b.future{background:linear-gradient(90deg,#1c5683,#1a8f82)}
+.ptab .b.hatch{background:repeating-linear-gradient(45deg,#d3a04a 0 3px,transparent 3px 6px);border:1px solid #d3a04a}
+.ptab tfoot td{
+  padding:10px 6px;text-align:center;background:#f6f8fa;
+  border-left:1px solid var(--line);border-top:1px solid var(--line-2);border-bottom:0;
+  font:500 8.5px/1.5 var(--mono);letter-spacing:.03em;color:var(--blue);
+}
+.ptab tfoot td:first-child{text-align:left;padding-left:18px;letter-spacing:.16em;color:#7d8c9d;border-left:0}
+.legend{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px;font:400 10px/1 var(--mono);color:var(--muted);letter-spacing:.03em}
+.legend i{display:inline-block;width:14px;height:4px;margin-right:7px;vertical-align:2px}
+
+/* ---------- decisions ---------- */
+.dec{margin-top:20px;border-top:1px solid var(--line-2)}
+.dec > div{display:grid;grid-template-columns:46px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.dec .i{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--teal-dark);padding-top:5px}
+.dec h4{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}
+.dec p{margin:0 0 8px;max-width:var(--measure);font-size:13.5px;line-height:1.85;color:#42525f}
+.dec p:last-child{margin-bottom:0}
+.dec .q{font-size:12.5px;color:var(--muted)}
+.dec .q b{font-weight:600;color:#8a5a20}
+
+/* ---------- timeline ---------- */
+.tl{margin:22px 0 4px 7px;padding-left:24px;border-left:1px solid var(--line-2)}
+.tl .e{position:relative;padding-bottom:16px}
+.tl .e::before{content:"";position:absolute;left:-29px;top:6px;width:9px;height:9px;border:1px solid var(--blue);border-radius:50%;background:var(--sheet)}
+.tl .e b{display:block;font:600 10.5px/1.6 var(--mono);letter-spacing:.06em;color:var(--blue)}
+.tl .e span{display:block;font-size:13.5px;line-height:1.75;color:#42525f}
+
+/* ---------- footer ---------- */
+.foot{
+  max-width:var(--shell);margin:0 auto;padding:0 40px 44px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font:400 10px/1.8 var(--mono);letter-spacing:.05em;color:#93a2b1;
+}
+
+/* ---------- print-only helpers ---------- */
+.print-only{display:none}
+
+/* =========================================================
+   responsive
+   ========================================================= */
+@media (max-width:1200px){
+  :root{--side:236px;--shell:1100px}
+  .cover-in{padding:44px 40px 38px}
+  .sheet-in{padding:36px 40px 40px}
+  figure{margin:24px -40px 0;padding:22px 40px 18px}
+  .wrap{padding:22px 28px 80px}
+  .topbar{padding:0 28px}
+  .foot{padding:0 28px 40px}
+}
+
+@media (max-width:1080px){
+  figure svg{min-width:820px}
+}
+
+@media (max-width:960px){
+  .side{position:static;width:auto;padding:20px 0 6px}
+  .brand{padding:0 20px 16px}
+  .nav{display:flex;gap:2px;overflow-x:auto;padding:0 12px 6px}
+  .nav a{padding:8px 10px;font-size:12px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav a.on{border-left:0;border-bottom-color:#3fb8a6;background:rgba(255,255,255,.06)}
+  .side-foot{display:none}
+  .main{margin-left:0}
+  .topbar{position:static;height:auto;padding:12px 20px}
+  .wrap{padding:18px 20px 64px}
+  .cover-in{padding:30px 24px 28px}
+  .sheet-in{padding:26px 24px 30px}
+  figure{margin:22px -24px 0;padding:18px 24px 16px}
+  .meta{grid-template-columns:1fr 1fr;gap:18px 0}
+  .meta > div:nth-child(3){border-left:0;padding-left:0}
+  .kpi{grid-template-columns:1fr 1fr}
+  .kpi > div:nth-child(3){border-left:0;padding-left:0}
+  .trio,.cards{grid-template-columns:1fr;gap:20px}
+  .two{grid-template-columns:1fr}
+  .two > div:first-child{border-right:0;border-bottom:1px solid var(--line)}
+  .rows .r{grid-template-columns:1fr;gap:6px}
+  .dec > div{grid-template-columns:1fr;gap:6px}
+  .foot{padding:0 20px 36px}
+}
+
+@media (max-width:560px){
+  .road,.meta,.kpi{grid-template-columns:1fr}
+  .road{gap:18px}
+  .meta > div + div,.kpi > div + div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}
+  table{min-width:440px;font-size:12.8px}
+  th,td{padding:10px 12px 10px 0}
+  th + th,td + td{padding-left:12px}
+  .ptab{min-width:560px}
+  .ptab .c1{width:132px}
+  .ptab .lab small{display:none}
+  h2{font-size:19px}
+  h2 .time{margin-left:0;flex-basis:100%}
+}
+
+/* =========================================================
+   print (A4)
+   ========================================================= */
+@media print{
+  @page{size:A4;margin:16mm 15mm}
+  body{background:#fff;font-size:10pt;line-height:1.62;color:#111}
+  .side,.topbar,.jump{display:none!important}
+  .main{margin-left:0}
+  .wrap{max-width:100%;padding:0}
+  .cover{border:0;margin:0;page-break-after:always}
+  .cover-in{padding:0}
+  h1{font-size:23pt}
+  .sheet{border:0;margin:0;page-break-before:always}
+  .sheet:first-of-type{page-break-before:auto}
+  .sheet-in{padding:0}
+  figure,.tbl,.plan,.note,.cards > div,.two,.dec > div{page-break-inside:avoid}
+  figure{margin:16px 0 0;padding:8px;border:1px solid #d8dde3}
+  figure svg{min-width:0}
+  figcaption{font-size:7.2pt;margin-top:8px}
+  table{min-width:0;font-size:8.4pt}
+  th{padding:5px 8px 5px 0;font-size:6.8pt}
+  td{padding:6px 8px 6px 0}
+  th + th,td + td{padding-left:8px}
+  .sheet-head{margin-bottom:14px}
+  .sheet-head h2{margin-top:6px}
+  .ptab{min-width:0}
+  .ptab .c1{width:118px}
+  .ptab th,.ptab td{padding:5px 4px;font-size:6.3pt}
+  .ptab td:first-child{padding:5px 8px}
+  .ptab .lab b{font-size:7.8pt}
+  .ptab .lab small{font-size:6pt;margin-top:1px}
+  .ptab .lab i{font-size:5.8pt;margin-bottom:1px}
+  .ptab .b{height:5px}
+  .ptab tfoot td{font-size:5.8pt;padding:4px 3px}
+  .legend{font-size:6.5pt;margin-top:8px}
+  .screen-only{display:none!important}
+  .print-only{display:block!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* =========================================================
+   v2.0 · 第一周进展报告：增量样式
+   在 base.css（v1.0 版式）之上扩充，不改变原有色彩体系
+   ========================================================= */
+
+/* ---------- 状态标签 ---------- */
+.tag{
+  display:inline-block;margin-left:7px;padding:2px 8px;
+  border:1px solid var(--line-2);border-radius:99px;
+  font:600 9px/1.55 var(--mono);letter-spacing:.08em;
+  white-space:nowrap;vertical-align:2px;color:var(--muted);
+  background:#fff;
+}
+.tag.done{color:var(--teal-dark);border-color:#bfe0d7;background:#eef8f5}
+.tag.next{color:var(--blue);border-color:#c5d5e5;background:#eff5fa}
+.tag.wait{color:#946419;border-color:#e7d5ac;background:#fbf5e7}
+.tag.new{color:#7d4f9e;border-color:#dfcceb;background:#f8f2fb}
+
+/* ---------- 重点引用 ---------- */
+.quote{
+  margin:24px 0 0;padding:22px 26px;
+  border-left:3px solid var(--teal);
+  background:#fbfcfd;
+  font-family:var(--serif);font-size:19px;line-height:1.85;color:#173449;
+}
+.quote b{color:#0b2138}
+.quote small{
+  display:block;margin-top:9px;
+  font:400 10px/1.6 var(--mono);letter-spacing:.08em;color:var(--muted);
+}
+
+/* ---------- 行内强调 ---------- */
+.hl{
+  color:#0b2138;font-weight:700;
+  background:linear-gradient(transparent 62%,#f2dfb8 62%);
+  padding:0 1px;
+}
+.delta{color:var(--teal-dark);font-weight:700}
+
+/* ---------- 代码 / 终端证据 ---------- */
+.term{
+  margin:20px 0 0;padding:17px 20px;
+  background:#0c2338;border-radius:3px;overflow-x:auto;
+  color:#d5e3ee;font:400 12px/1.95 var(--mono);white-space:pre;
+}
+.term .dim{color:#8099ad}
+.term .ok{color:#7dd3c1}
+.term .warn{color:#e5b86b}
+
+/* ---------- 公式块 ---------- */
+.formulas{
+  display:grid;gap:10px;margin-top:22px;padding:19px 22px;
+  border:1px solid var(--line);background:#fbfcfd;border-radius:3px;
+}
+.formulas p{margin:0;font:400 14px/1.9 "Cambria Math","STIX Two Math","Times New Roman",var(--serif);color:#183449}
+.formulas b.k{
+  display:block;margin-bottom:2px;
+  font:600 9px/1.4 var(--mono);letter-spacing:.14em;color:var(--teal-dark);
+}
+.formulas .sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+/* ---------- 证据链 ---------- */
+.evidence{
+  margin-top:22px;padding:18px 22px;
+  border:1px solid var(--line);border-radius:3px;
+  background:#f6f9fb;
+}
+.evidence .row{
+  display:grid;grid-template-columns:92px 1fr;gap:16px;
+  padding:9px 0;border-bottom:1px dashed var(--line-2);
+  font-size:13px;line-height:1.7;color:#42525f;
+}
+.evidence .row:last-child{border-bottom:0}
+.evidence .row b{
+  font:600 9px/1.8 var(--mono);letter-spacing:.1em;color:var(--teal-dark);
+}
+.evidence .row.sig{color:var(--ink);font-weight:600}
+
+/* ---------- 图示容器补充 ---------- */
+figure.diagram{
+  margin:26px -60px 0;padding:26px 40px 20px;
+  background:#fbfcfd;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+figure.diagram .fig{overflow-x:auto}
+figure.diagram svg{display:block;width:100%;min-width:880px;height:auto}
+figure.diagram .figcap{
+  margin-top:14px;font:400 11px/1.7 var(--mono);letter-spacing:.02em;color:var(--muted);
+}
+figure.diagram .figcap b{margin-right:8px;color:var(--ink);font-weight:600}
+
+/* ---------- 时间计划表（再次使用 v1 的 .ptab 语义） ---------- */
+.plan-narrow .ptab{min-width:680px}
+.plan .nowbar{background:linear-gradient(90deg,#1a8f82,#4db5a7)!important}
+.plan .weekcell{box-shadow:inset 0 0 0 1px #bfe0d7;background:#f2faf7}
+
+/* ---------- 结果占位（未验证数据不冒充结论） ---------- */
+.pending{
+  display:inline-block;padding:2px 7px;border:1px dashed #cfd8e2;border-radius:2px;
+  font:500 9px/1.5 var(--mono);letter-spacing:.06em;color:#8595a6;background:#fafbfc;
+}
+
+/* ---------- 宽屏阅读节奏（沿用 v1 的宽松设定） ---------- */
+@media screen and (min-width:961px){
+  .sheet-in{padding:50px 60px 58px}
+  .sheet-head{margin-bottom:34px}
+  .cover-in{padding:56px 60px 50px}
+  p{margin:0 0 17px}
+  .lead{line-height:2}
+  h2{line-height:1.52}
+  h3{margin:48px 0 17px}
+  .sheet-in > p{max-width:880px}
+  .road{margin-top:38px}
+  .road span{line-height:1.85}
+  .meta{margin-top:44px;padding-top:21px}
+  .tip{margin-top:34px;padding:18px 22px;line-height:1.9}
+  .jump{margin-top:34px}
+  .trio{gap:36px}
+  .trio > div{padding-top:18px}
+  .kpi > div{padding:22px 0}
+  .kpi span{margin-top:10px;line-height:1.65}
+  .tbl{margin-top:30px}
+  .cap{margin-bottom:13px}
+  th{padding:11px 18px 13px 0}
+  td{padding:17px 18px 17px 0;line-height:1.88}
+  .ptab td{padding:14px 6px}
+  .ptab td:first-child{padding:14px 18px}
+  .ptab .lab small{margin-top:5px;line-height:1.6}
+  figure{margin-top:32px}
+  figure.diagram{margin-top:32px}
+  figcaption{margin-top:17px;line-height:1.9}
+  .rows .r{padding:20px 0}
+  .rows dd{line-height:1.9}
+  .cards{gap:20px}
+  .cards > div{padding:22px 22px 24px}
+  .cards p{line-height:1.9}
+  .note{margin-top:28px;padding:18px 22px;line-height:1.92}
+  .two > div{padding:24px 26px}
+  .two p{line-height:1.92}
+  .dec > div{padding:26px 0}
+  .dec p{line-height:1.92}
+  .tl .e{padding-bottom:20px}
+  .tl .e span{line-height:1.85}
+  .legend{margin-top:16px}
+  .quote{margin-top:34px;padding:26px 30px}
+  .evidence{padding:20px 24px}
+  .evidence .row{padding:11px 0}
+}
+
+@media screen and (max-width:960px){
+  .sheet-in{padding:32px 24px 36px}
+  p{margin-bottom:15px}
+  td{padding-top:14px;padding-bottom:14px;line-height:1.85}
+  .note{padding:16px 18px;line-height:1.9}
+  .rows .r{padding:17px 0}
+  .quote{padding:18px 20px;font-size:17px}
+  .term{padding:14px 15px;font-size:11px}
+  figure.diagram{margin-left:-24px;margin-right:-24px;padding:18px 16px 16px}
+  figure.diagram .figcap{padding:0 8px}
+  .evidence .row{grid-template-columns:76px 1fr;gap:10px}
+}
+
+@media screen and (max-width:560px){
+  .tag{margin-left:4px}
+  .quote{font-size:16px}
+  .formulas p{font-size:13px}
+  .formulas{padding:15px 16px}
+}
+
+@media print{
+  .tag{border:1px solid #bbb;color:#333!important;background:#fff!important}
+  .quote,.formulas,.evidence,.term{page-break-inside:avoid}
+  .term{background:#f4f4f4!important;color:#111!important;border:1px solid #ccc}
+  figure.diagram{padding:8px;border:1px solid #d8dde3;margin:16px 0 0}
+  figure.diagram svg{min-width:0!important}
+  .tag,.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style>
 </head>
 <body>
@@ -78,30 +599,29 @@
 <aside class="side">
   <div class="brand">
     <b>杜烨<span> / 毕设</span></b>
-    <em>PROJECT EVIDENCE REPORT</em>
+    <em>WEEKLY EVIDENCE REPORT</em>
   </div>
   <nav class="nav" id="nav">
-    <a href="#s01"><b>01</b>项目总览与执行摘要</a>
-    <a href="#s02"><b>02</b>需求与技术目标</a>
-    <a href="#s03"><b>03</b>系统架构与数据流</a>
-    <a href="#s04"><b>04</b>姿态识别与技术选型</a>
-    <a href="#s05"><b>05</b>动作评分与归因方法</a>
-    <a href="#s06"><b>06</b>大模型与 Agent 设计</a>
-    <a href="#s07"><b>07</b>实时性与端侧预算</a>
-    <a href="#s08"><b>08</b>风险清单与对策</a>
-    <a href="#s09"><b>09</b>阶段计划与投入</a>
-    <a href="#s10"><b>10</b>待确认事项</a>
-    <a href="#s11"><b>11</b>过程记录与工作留痕</a>
-    <a href="#s12"><b>12</b>参考文献与术语</a>
+    <a href="#s01"><b>01</b>执行摘要</a>
+    <a href="#s02"><b>02</b>本周工作台账</a>
+    <a href="#s03"><b>03</b>问题重定义</a>
+    <a href="#s04"><b>04</b>技术路线复核</a>
+    <a href="#s05"><b>05</b>指标与评分</a>
+    <a href="#s06"><b>06</b>数据与效度</a>
+    <a href="#s07"><b>07</b>教练层边界</a>
+    <a href="#s08"><b>08</b>12 天计划</a>
+    <a href="#s09"><b>09</b>需要定调</a>
+    <a href="#s10"><b>10</b>过程留痕</a>
   </nav>
   <div class="side-foot">
-    v1.0 · 2026-11-29<br>阶段方案 · 不含实现
+    v2.0 · 2026-12-29<br>
+    第一周进展 · 环境 / 路线 / 评测
   </div>
 </aside>
 
 <div class="main">
   <div class="topbar">
-    <div class="crumb">DUYE / 毕业设计阶段方案报告</div>
+    <div class="crumb">DUYE / 毕业设计第一周进展报告</div>
     <button class="btn" id="print" type="button">打印 / 另存为 PDF</button>
   </div>
 
@@ -111,41 +631,42 @@
     <section class="cover">
       <div class="cover-rule"></div>
       <div class="cover-in">
-        <p class="kick">单目视频 · 姿态估计 · 可解释评分</p>
-        <h1>数字健身教练<em>基于姿态识别与运动分析的完整方案</em></h1>
-        <p class="lede">以手机单目摄像头为输入：先用轻量检测器 RTMDet-nano 框出人体 ROI，再在 ROI 内用 RTMPose 估计关键点，把「动作是否标准」量化为可解释的分项评分与纠错建议，最后交由大模型教练编排周期计划、以语音在训练中完成提示——形成「检测 → 关键点 → 评分 → 纠错 → 计划」的闭环，而非单点检测。</p>
+        <p class="kick">阶段进展报告 · 开工第一周 · 2026-12-30</p>
+        <h1>数字健身教练<em>从方案到可验证的第一条链路</em></h1>
+        <p class="lede">11 月 29 日的 v1.0 解决的是「做什么、怎么做」；本周解决的是「先做哪条链、怎么证明它成立、下周必须交付什么」。主开发环境已经可用，技术路线完成一次面向风险的复核，评价体系从四个维度推进到三个可检验的研究问题。本文中的数字都是下一阶段的验收门槛，不是已经取得的实验结果。</p>
 
         <ol class="road">
           <li class="now">
-            <b><i>NOW · 11/27 – 12/20</i>考研准备期，毕设冻结</b>
-            <span>不写代码、不调模型。仅保留每周 ≤2 小时的文献阅读与记录更新，保证考研结束后能立刻接上。</span>
+            <b><i>NOW · 12/24 – 12/29</i>开工第一周</b>
+            <span>环境落地：Python 3.12.0、Node.js 26.15.1、VS Code 1.151.1 已核验；路线与评测完成第一次收敛；姿态与评分代码尚未开始。</span>
           </li>
           <li>
-            <b><i>NEXT · 12/21 起</i>进入实现</b>
-            <span>基线跑通 → App 骨架与实时识别 → 评分校准与教练层；寒假 7 周是唯一能连续大块投入的窗口。</span>
+            <b><i>NEXT · 12/30 – 1/10</i>M1 算法基线</b>
+            <span>真实摄像头 → 33 关键点 → 3 个动作的计数与两个可解释指标；同时记录帧率、时延与误差。</span>
           </li>
           <li>
             <b><i>GOAL · 2027-05</i>系统与论文</b>
-            <span>完成可用系统、评测与论文，答辩。阶段与里程碑见 09 节。</span>
+            <span>以「测得到、判得一致、反馈能改善」的证据链支撑答辩，再完成训练计划、教练层与移动端交付。</span>
           </li>
         </ol>
 
         <div class="meta">
-          <div><b>2026 年 11 月 29 日</b><span>报告核验日期</span></div>
-          <div><b>方案 + 计划</b><span>不含已实现功能</span></div>
-          <div><b>独立离线 HTML</b><span>单页 · 无外部资源</span></div>
-          <div><b>v1.0</b><span>版本 · 首次评审</span></div>
+          <div><b>2026 · 12 · 29</b><span>报告编制日期</span></div>
+          <div><b>12/24 – 12/29</b><span>本周统计区间</span></div>
+          <div><b>v2.0</b><span>版本 · 第一周进展</span></div>
+          <div><b>12 天</b><span>距离 M1 算法基线</span></div>
         </div>
 
         <div class="tip">
-          <b>阅读提示：</b>本报告回答四件事——<b>现在处在哪个阶段</b>（封面 NOW）、<b>做什么</b>（01–03）、<b>怎么做</b>（04–08）、<b>什么时候做</b>（09–11）。截至本版：方案 1 份、图表 10 张、<b>代码 0 行</b>。
+          <b>和上一版的关系：</b>v1.0（11-29）仍是需求与总方案；本版只报告新增进展与需要复核的判断。上一版中「移动 App、端侧推理、大模型教练」的终点不变；本版建议调整的是到达终点的顺序。
         </div>
 
         <div class="jump">
-          <a href="#s01">阅读执行摘要 <i>→</i></a>
-          <a href="#s03">查看系统架构 <i>→</i></a>
-          <a href="#s05">查看评分方法 <i>→</i></a>
-          <a href="#s09">查看阶段计划 <i>→</i></a>
+          <a href="#s02">本周证据 <i>→</i></a>
+          <a href="#s04">路线复核 <i>→</i></a>
+          <a href="#s08">12 天计划 <i>→</i></a>
+          <a href="#s09">待定事项 <i>→</i></a>
+          <a href="https://duyep.github.io/bishe/" target="_blank" rel="noopener">上一版 v1.0 <i>↗</i></a>
         </div>
       </div>
     </section>
@@ -154,44 +675,54 @@
     <section class="sheet" id="s01">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">01 / 项目总览</p>
-          <h2>题目、目标与三个判断<span class="time">阅读 2 min</span></h2>
+          <p class="k">01 / 执行摘要</p>
+          <h2>先证明一条链，再把它做成系统<span class="time">阅读 3 min</span></h2>
         </div>
 
-        <p class="lead">题目：<b>基于姿态识别和运动分析的数字健身教练的设计与实现</b>。一句话概括：让手机在本地看出动作是否标准，给出能照着改的建议，并按周安排训练。</p>
+        <p class="lead">本周的产出不是界面，也不是模型精度，而是把三个不确定性变成了下周可检验的判断。对毕设来说，这比「正在做」更有用。</p>
+
+        <div class="kpi">
+          <div><b>3<i> 项</i></b><span>开发工具完成版本核验：Python / Node.js / VS Code</span></div>
+          <div><b>3<i> 个</i></b><span>研究问题：测量有效性、评分一致性、反馈效果</span></div>
+          <div><b>6<i> 类</i></b><span>评价指标：角度 MAE、计数 MAE、F1、ICC、p95 时延、SUS</span></div>
+          <div><b>12<i> 天</i></b><span>距离 M1 算法基线验收</span></div>
+        </div>
 
         <div class="trio">
           <div>
-            <span class="n">01</span>
-            <h4>不做检测，做闭环</h4>
-            <p>关键点识别只是感知层。工作量在动作质量评分、错误归因和训练计划闭环上，这也是本课题与「画骨架」类作品的分界。</p>
+            <span class="n">判断 01</span>
+            <h4>路线：先跑通，再封装</h4>
+            <p>从「同时把 App、两段式模型、LLM 都做完」改为「先在浏览器验证感知—指标—反馈，再决定移动封装」。这不是降低终态，而是把最贵的风险提前。</p>
           </div>
           <div>
-            <span class="n">02</span>
-            <h4>端侧实时，视频不出机</h4>
-            <p>关键点估计跑在手机端，30fps、断网可用；大模型只接收结构化特征，不接收视频帧，隐私与带宽压力同时下降。</p>
+            <span class="n">判断 02</span>
+            <h4>评分：先自证，再给分</h4>
+            <p>每个分数都要能回到动作、帧、关节和偏差；专家一致性未通过之前，不把分数叫作「标准」，只叫「运动学偏离度」。</p>
           </div>
           <div>
-            <span class="n">03</span>
-            <h4>大模型是教练，不是聊天框</h4>
-            <p>输入是已量化的分数与角度偏差，输出是可执行指令。不接通用闲聊，避免沦为「套壳对话」。</p>
+            <span class="n">判断 03</span>
+            <h4>交互：先规则，后大模型</h4>
+            <p>实时反馈必须由离线可用的规则引擎触发；LLM 只负责周计划、复盘和解释，且输出必须经过校验，不参与逐帧判断。</p>
           </div>
         </div>
 
-        <div class="kpi">
-          <div><b>30<i> fps</i></b><span>端侧实时目标</span></div>
-          <div><b>2</b><span>级联：RTMDet 检测 → RTMPose 关键点</span></div>
-          <div><b>4</b><span>评分维度：标准度 / 幅度 / 节奏 / 稳定</span></div>
-          <div><b>3</b><span>教练 Agent 角色</span></div>
+        <div class="tbl">
+          <p class="cap"><b>表 1</b>从 v1.0 到 v2.0：哪些变了，哪些没有变</p>
+          <div class="tw">
+            <table>
+              <thead><tr><th style="width:16%">维度</th><th style="width:34%">v1.0 · 11-29</th><th>v2.0 · 12-29</th></tr></thead>
+              <tbody>
+                <tr><td><b>阶段</b></td><td>考研冻结期，v1.0 方案评审完成</td><td>12/24 起进入实现；本周完成环境、路线、评测三项开工件</td></tr>
+                <tr><td><b>感知起点</b></td><td>RTMDet-nano + RTMPose-t 两段式，直接作为首版</td><td>以 PoseLandmarker 33 点作为先验起点；RTMDet + RTMPose 保留为精度对照与升级路线，需做同片段对比</td></tr>
+                <tr><td><b>载体</b></td><td>Flutter 双端 App，端侧 30 fps</td><td>先用 Web / PWA 把算法链跑通；移动端封装形式待 1/2 前确认，最终仍要手机可用</td></tr>
+                <tr><td><b>证据体系</b></td><td>四维评分 + 专家校准设想</td><td>RQ1 测量 → RQ2 评分一致性 → RQ3 反馈效果；先写阈值，再采数据</td></tr>
+                <tr><td><b>验收范围</b></td><td>最终 10 个动作；M1 基线定义较宽</td><td>最终范围不变；M1 只验收深蹲、俯卧撑、开合跳三条链，暂不接 LLM 与完整 UI</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="note">
-          <b>当前进度（截至 11-29）：</b>方案 1 份、图表 10 张、代码 0 行。题目、范围、路线与预算已定，实现按 09 节在考研结束后启动。<b>12/21 前不写代码是计划的一部分</b>，不是进度落后；冻结期每周 2 小时的阅读与记录，是为了让 12/21 能直接进入开发而不是重新热身。
-        </div>
-
-        <div class="note">
-          <b>本阶段结论：</b>范围已收敛到「单人 · 居家 · 10 个基础动作 · 手机一机完成」，技术路线与实时预算已可核算，风险已有对策。下一步按 09 节进入实现。
-        </div>
+        <p class="note"><b>本版边界：</b>本页的功能性结论尚未验收；10°、0.75、20 fps 等数字均是「验收阈值」，不是已获得的结果。M1 的功能验证从 12/30 起，验收日期 1/10。</p>
       </div>
     </section>
 
@@ -199,39 +730,68 @@
     <section class="sheet" id="s02">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">02 / 需求与技术目标</p>
-          <h2>七条需求与它们的落点<span class="time">阅读 2 min</span></h2>
+          <p class="k">02 / 本周工作台账</p>
+          <h2>这一周，交付了什么可复核的东西<span class="time">阅读 3 min</span></h2>
         </div>
 
-        <p class="lead">需求在 11-20 的组会上确定。下表把它拆成七条可核验的条目，并标注每条落在系统的哪个模块——后续验收按这张表逐行对照。</p>
+        <p class="lead">统计区间 12/24–12/29。按「环境—路线—评测」三类整理；环境有版本证据，路线与评测的交付物就是本报告。按周汇总，不做逐小时流水。</p>
+
+        <div class="tl">
+          <div class="e">
+            <b>12/24 · 开工</b>
+            <span>结束考研冻结，重读 v1.0。先把 M1 收窄为一条链：摄像头 → 关键点 → 指标 → 反馈；不在第一周同时塞入登录、计划与 LLM。</span>
+          </div>
+          <div class="e">
+            <b>12/25 – 12/27 · 路线复核</b>
+            <span>把 v1 的 Flutter + RTMDet + RTMPose 路线与 Web-first 路线拆开比较，识别出移动构建链、两段模型与界面并行是 M1 阶段最大的耦合点。</span>
+          </div>
+          <div class="e">
+            <b>12/28 – 12/29 · 环境落地</b>
+            <span>完成 Python 3.12.0、Node.js 26.15.1、npm 11.21.3、VS Code 1.151.1 的安装与版本核验；Git 下载中断，暂缓。</span>
+          </div>
+          <div class="e">
+            <b>12/29 · 形成本页</b>
+            <span>确定 RQ1–RQ3、数据与效度方案、12 天计划与 3 个止损条件，供 12/30 汇报讨论。</span>
+          </div>
+        </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 1</b>需求条目与系统落点</p>
+          <p class="cap"><b>表 2</b>主开发环境核验（本轮实测）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:30%">需求条目</th><th>落在哪里</th></tr></thead>
+              <thead><tr><th style="width:17%">组件</th><th style="width:25%">实际版本</th><th>状态与说明</th></tr></thead>
               <tbody>
-                <tr><td>交付形态为移动 App</td><td>Flutter 单代码库出 Android / iOS；首期 Android 真机为主，iOS 只保证兼容</td></tr>
-                <tr><td>是一个完整系统，而非算法演示</td><td>账号 · 动作库 · 训练计划 · 运动记录 · 评估报告 五个模块全部打通</td></tr>
-                <tr><td>包含记录、评价与内容推荐</td><td>记录：每次训练的关键指标曲线；评价：分项分 + 报告；推荐：课程 / 装备位 + 外链，一期不做支付</td></tr>
-                <tr><td>核心是实时的动作与运动识别</td><td>端侧 RTMDet 检测 → RTMPose 关键点 → 动作分段 → 计数 → 分项打分，主链路不依赖网络</td></tr>
-                <tr><td>输出打分与改进建议</td><td>四维分项：标准度、幅度、节奏一致性、躯干稳定性；综合分 0–100，附「错在哪 + 怎么改」</td></tr>
-                <tr><td>训练中以语音反馈</td><td>TTS 语音教练：组间歇报数、动作变形即时提醒，训练中无需看屏幕</td></tr>
-                <tr><td>提供工具、教材与链接</td><td>RAG 知识库：动作要领、常见错误、替代动作、教材章节与视频外链</td></tr>
+                <tr><td><b>Python</b></td><td><code>3.12.0</code> · pip 23.2.1</td><td><span class="tag done">已核验</span>算法实验与后端基础；项目命令统一用 <code>py -3.12</code></td></tr>
+                <tr><td><b>Node.js</b></td><td><code>26.15.1</code> · npm 11.21.3</td><td><span class="tag done">已核验</span>Web 前端、构建工具与 MediaPipe JS 运行环境</td></tr>
+                <tr><td><b>VS Code</b></td><td><code>1.151.1</code></td><td><span class="tag done">已核验</span>开发与调试；已加入 PATH</td></tr>
+                <tr><td><b>浏览器</b></td><td>Chrome / Edge 最新版</td><td><span class="tag done">可用</span>后续摄像头与 WASM / WebGL 运行载体</td></tr>
+                <tr><td><b>Git</b></td><td>—</td><td><span class="tag wait">暂缓</span>下载中断；不影响运行，待补装后建立版本记录</td></tr>
+                <tr><td><b>FFmpeg</b></td><td>—</td><td><span class="tag wait">暂缓</span>离线视频抽帧与剪辑用；不阻塞 M1 实时链</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <h3>范围界定<span class="en">Scope</span></h3>
+        <div class="term"><span class="dim"># 本轮实际运行并核验的版本</span>
+$ py -3.12 --version
+<span class="ok">Python 3.12.0</span>
+$ node -v
+<span class="ok">v26.15.1</span>
+$ npm.cmd -v
+<span class="ok">11.21.3</span>
+$ code --version
+<span class="ok">1.151.1</span></div>
+
+        <p class="note"><b>环境约定：</b>系统里仍保留 Python 3.7.2，默认的 <code>python</code> 命令仍指向旧版本；本项目统一用 <code>py -3.12</code>。PowerShell 会拦截 <code>npm.ps1</code>，本周用 <code>npm.cmd</code> 绕过，后续统一调整执行策略。Git 与 FFmpeg 的暂缺均不阻塞 M1。</p>
+
         <div class="two">
           <div>
-            <span class="t in">IN · 首期做</span>
-            <p>单人 · 居家场景 · 手机一机完成 · 10 个自重 / 哑铃基础动作（深蹲、硬拉、弓步、俯卧撑、平板支撑、肩上推举、划船、弯举、臀桥、开合跳）· 正面 / 侧面两种拍摄位。</p>
+            <span class="t in">DELIVERED · 本周已交付</span>
+            <p>可复核的环境版本；v2 路线建议（待评审）；RQ1–RQ3 与验收阈值；自采数据协议；12/30–1/10 的 M1 计划。</p>
           </div>
           <div>
-            <span class="t out">OUT · 明确不做</span>
-            <p>多人健身房场景、器械识别、医疗诊断与康复处方、社交 / 直播、可穿戴硬件。排除是为了让「完整系统」真的完整，而不是样样半成品。</p>
+            <span class="t out">NEXT · 下周接续</span>
+            <p>浏览器摄像头 33 点烟测；深蹲计数；至少 10 段测试片段与人工计数；M1 演示与 Go / No-Go 结论。</p>
           </div>
         </div>
       </div>
@@ -241,140 +801,48 @@
     <section class="sheet" id="s03">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">03 / 系统架构与数据流</p>
-          <h2>一条端侧主链路 + 一个云端教练<span class="time">阅读 3 min</span></h2>
+          <p class="k">03 / 问题重定义</p>
+          <h2>研究问题：测得准、判得一致、反馈有效<span class="time">阅读 3 min</span></h2>
         </div>
 
-        <figure class="screen-only">
-          <div class="fig">
-            <svg viewBox="0 0 1200 400" role="img" aria-label="六段式架构：检测、关键点、特征、评分在端侧，教练在云端，产品层是 App">
-              <defs>
-                <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,0 L10,5 L0,10 z" fill="#9db0c2"/>
-                </marker>
-              </defs>
+        <p class="lead">v1 以功能模块组织方案；如果直接照此实现，最终容易得到「能跑、能出分、但说不清分数凭什么」的演示。本周把论文要回答的问题压缩成三层，后续每个模块都要为其中一层提供证据。</p>
 
-              <g font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.6" fill="#8d9cae">
-                <text x="21" y="26">端侧 · 手机</text>
-                <line x1="122" y1="22" x2="782" y2="22" stroke="#dfe5ec"/>
-                <text x="805" y="26">云端 · 可降级</text>
-                <line x1="892" y1="22" x2="976" y2="22" stroke="#dfe5ec"/>
-                <text x="1001" y="26">产品 · App</text>
-                <line x1="1076" y1="22" x2="1172" y2="22" stroke="#dfe5ec"/>
-              </g>
+        <div class="quote">
+          「数字健身教练」的可信度不取决于能不能画出骨架，而取决于：在不完美的居家单目条件下，它是否测得稳、判得准，并让下一次动作变好。
+        </div>
 
-              <g>
-                <rect x="21" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="39" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">01</text>
-                <text x="39" y="102" font-size="15" font-weight="700" fill="#10233b">检测</text>
-                <line x1="39" y1="116" x2="181" y2="116" stroke="#eef1f5"/>
-                <text x="39" y="144" font-size="12" fill="#4a5b6c">RTMDet-nano 320</text>
-                <text x="39" y="166" font-size="12" fill="#4a5b6c">人体框 + 置信度</text>
-                <text x="39" y="188" font-size="12" fill="#4a5b6c">每 3 帧更新</text>
-                <text x="39" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">框平滑 + 扩边</text>
-              </g>
-
-              <g>
-                <rect x="217" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="235" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">02</text>
-                <text x="235" y="102" font-size="15" font-weight="700" fill="#10233b">关键点</text>
-                <line x1="235" y1="116" x2="377" y2="116" stroke="#eef1f5"/>
-                <text x="235" y="144" font-size="12" fill="#4a5b6c">RTMPose-t · SimCC</text>
-                <text x="235" y="166" font-size="12" fill="#4a5b6c">17 / 26 关键点</text>
-                <text x="235" y="188" font-size="12" fill="#4a5b6c">ROI 内推理</text>
-                <text x="235" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">视频不出机</text>
-              </g>
-
-              <g>
-                <rect x="413" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="431" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">03</text>
-                <text x="431" y="102" font-size="15" font-weight="700" fill="#10233b">特征</text>
-                <line x1="431" y1="116" x2="573" y2="116" stroke="#eef1f5"/>
-                <text x="431" y="144" font-size="12" fill="#4a5b6c">关节角 · 角速度</text>
-                <text x="431" y="166" font-size="12" fill="#4a5b6c">幅度 · 对称 · 节奏</text>
-                <text x="431" y="188" font-size="12" fill="#4a5b6c">时序插值补缺</text>
-                <text x="431" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">几何运算 &lt; 3ms</text>
-              </g>
-
-              <g>
-                <rect x="609" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="627" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">04</text>
-                <text x="627" y="102" font-size="15" font-weight="700" fill="#10233b">评分</text>
-                <line x1="627" y1="116" x2="769" y2="116" stroke="#eef1f5"/>
-                <text x="627" y="144" font-size="12" fill="#4a5b6c">动作分段 · 计数</text>
-                <text x="627" y="166" font-size="12" fill="#4a5b6c">规则 + 模板 DTW</text>
-                <text x="627" y="188" font-size="12" fill="#4a5b6c">分项分 → 综合分</text>
-                <text x="627" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1a8f82">可解释 · 能归因</text>
-              </g>
-
-              <g>
-                <rect x="805" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <rect x="805" y="46" width="178" height="3" fill="#1c5683"/>
-                <text x="823" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">05</text>
-                <text x="823" y="102" font-size="15" font-weight="700" fill="#10233b">教练</text>
-                <line x1="823" y1="116" x2="965" y2="116" stroke="#eef1f5"/>
-                <text x="823" y="144" font-size="12" fill="#4a5b6c">诊断 Agent + RAG</text>
-                <text x="823" y="166" font-size="12" fill="#4a5b6c">计划 Agent · TTS</text>
-                <text x="823" y="188" font-size="12" fill="#4a5b6c">只收特征，不收视频</text>
-                <text x="823" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">失败 → 本地规则</text>
-              </g>
-
-              <g>
-                <rect x="1001" y="46" width="178" height="214" fill="#fff" stroke="#dce3eb"/>
-                <text x="1019" y="74" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing="1.4" fill="#a9b6c4">06</text>
-                <text x="1019" y="102" font-size="15" font-weight="700" fill="#10233b">产品</text>
-                <line x1="1019" y1="116" x2="1161" y2="116" stroke="#eef1f5"/>
-                <text x="1019" y="144" font-size="12" fill="#4a5b6c">训练记录 · 趋势图</text>
-                <text x="1019" y="166" font-size="12" fill="#4a5b6c">评估报告 · 动作库</text>
-                <text x="1019" y="188" font-size="12" fill="#4a5b6c">课程 / 装备推荐位</text>
-                <text x="1019" y="238" font-family="ui-monospace,Menlo,monospace" font-size="9.5" letter-spacing="1" fill="#1c5683">Flutter 双端</text>
-              </g>
-
-              <g stroke="#c4d0dc" stroke-width="1.2">
-                <line x1="201" y1="152" x2="215" y2="152" marker-end="url(#ar)"/>
-                <line x1="397" y1="152" x2="411" y2="152" marker-end="url(#ar)"/>
-                <line x1="593" y1="152" x2="607" y2="152" marker-end="url(#ar)"/>
-                <line x1="789" y1="152" x2="803" y2="152" marker-end="url(#ar)"/>
-                <line x1="985" y1="152" x2="999" y2="152" marker-end="url(#ar)"/>
-              </g>
-
-              <g font-size="11.5" fill="#6f7f8f">
-                <line x1="21" y1="300" x2="1179" y2="300" stroke="#e9edf2"/>
-                <text x="21" y="326">① 检测每 3 帧一次，中间帧复用上次的框与跟踪　② ROI 裁剪后再做关键点，框抖动用 EMA 平滑　③ 视频帧不出机，只上传结构化特征</text>
-                <text x="21" y="352" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">FLOW　一帧 → 人体框 → ROI 裁剪 → 关键点 → 特征 → 分项分 → 一条提示 → 一份周报告</text>
-                <text x="21" y="376" font-family="ui-monospace,Menlo,monospace" font-size="10" letter-spacing=".6">UPGRADE　多人可切 RTMO 单阶段；需要手指细节可换 33 点模型；ST-GCN / TCN 作为二期时序升级</text>
-              </g>
-            </svg>
-          </div>
-          <figcaption><b>图 1</b>六段式架构。前三段（检测 / 关键点 / 特征）加评分为端侧，教练在云端并可降级，产品层是 App。箭头方向即一次训练的实时数据流。</figcaption>
-        </figure>
-
-        <div class="print-only">
-          <div class="tbl">
-            <p class="cap"><b>图 1</b>六段式架构（文字版）</p>
+        <div class="tbl">
+          <p class="cap"><b>表 3</b>三个研究问题、可证伪假设与验证路径</p>
+          <div class="tw">
             <table>
-              <thead><tr><th style="width:92px">段</th><th>做什么</th><th style="width:112px">位置</th></tr></thead>
+              <thead><tr><th style="width:15%">研究问题</th><th style="width:32%">可证伪假设</th><th style="width:28%">怎么验证</th><th>看什么数</th></tr></thead>
               <tbody>
-                <tr><td><b>1 检测</b></td><td>RTMDet-nano（320 输入）框出人体 ROI 与置信度；每 3 帧更新一次，中间帧复用并做 EMA 平滑、按 1.2 倍扩边</td><td>端侧</td></tr>
-                <tr><td><b>2 关键点</b></td><td>在 ROI 内跑 RTMPose-t（SimCC 头，17 / 26 点），视频帧不出机</td><td>端侧</td></tr>
-                <tr><td><b>3 特征</b></td><td>关节角、角速度、幅度、左右对称、节奏；时序插值补缺，只对可见关节计分</td><td>端侧</td></tr>
-                <tr><td><b>4 评分</b></td><td>动作分段与计数 → 四维打分 → 综合分，每一分可回溯到具体帧与关节</td><td>端侧</td></tr>
-                <tr><td><b>5 教练</b></td><td>诊断 Agent + RAG 解释与纠正；计划 Agent 按周编排；TTS 语音陪练</td><td>云端（可降级）</td></tr>
-                <tr><td><b>6 产品</b></td><td>训练记录与趋势、评估报告、动作库、课程与装备推荐位</td><td>App（Flutter）</td></tr>
+                <tr>
+                  <td><b>RQ1 · 测得准</b><br><span class="small">单目 2D 下，关键运动学量是否稳定？</span></td>
+                  <td>H1：在标准机位下，膝 / 肘角与人工标注的 MAE ≤ 10°；三个动作每组计数误差 ≤ 1 次。</td>
+                  <td>3 个动作 pilot；按各自机位采样；人工标起止帧与抽帧关节；再与系统输出对齐。</td>
+                  <td>角度 MAE、计数 MAE、关键点缺失率、帧间抖动。</td>
+                </tr>
+                <tr>
+                  <td><b>RQ2 · 判得一致</b><br><span class="small">自动评分与错误标签是否反映专业判断？</span></td>
+                  <td>H2：综合分与专家评分 ICC ≥ 0.75；深蹲深度不足、深蹲膝内扣、俯卧撑塌腰 3 类核心错误 macro-F1 ≥ 0.70。</td>
+                  <td>2 名盲评者（至少 1 名持证教练 / 体育教师，另 1 名经评分表培训）盲评同一批片段；先报评分者间一致性，再报系统—专家一致性。</td>
+                  <td>ICC、Spearman、macro-F1、加权 κ；95% 置信区间。</td>
+                </tr>
+                <tr>
+                  <td><b>RQ3 · 反馈有效</b><br><span class="small">即时反馈是否让下一组动作变好？</span></td>
+                  <td>H3：在平衡顺序的组内 A/B 试点中，反馈组下一组综合分中位数高于无反馈组。</td>
+                  <td>8–10 人小样本；反馈开 / 关交替；SUS 量表和半结构访谈。</td>
+                  <td>有效次数率、综合分变化、完成率、SUS。</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <h3>六段各自的职责<span class="en">Stages</span></h3>
-        <dl class="rows">
-          <div class="r"><dt><b>1 检测</b>DETECT</dt><dd>RTMDet-nano 只做一件事：把人框出来。它给出人体框与置信度，同时提供距离/尺度线索——人离镜头越远，框越小，后续角度归一化越依赖这个尺度。为了不拖慢主链路，检测每 3 帧跑一次，中间帧复用上一次的框并做 EMA 平滑、按 1.2 倍扩边后再裁剪。</dd></div>
-          <div class="r"><dt><b>2 关键点</b>KEYPOINT</dt><dd>在裁剪出的 ROI 上跑 RTMPose-t。ROI 放大让远处人物也能落在有效分辨率内，这是加检测器最实在的算法收益；同时它把「画面里没人 / 人不完整」变成一个可判断的状态，用来给入镜提示。</dd></div>
-          <div class="r"><dt><b>3 特征</b>MEASURE</dt><dd>把坐标换算成与拍摄距离无关的量：膝踝角、髋角、躯干倾角、左右对称差、动作幅度、节拍间期。这一层决定后续能否「解释」。</dd></div>
-          <div class="r"><dt><b>4 评分</b>JUDGE</dt><dd>先切分动作（一次起立 = 1 rep），再按四维打分。规则 + 模板对齐（DTW）起步，保证每一分都能指回哪一帧、哪个关节。</dd></div>
-          <div class="r"><dt><b>5 教练</b>COACH</dt><dd>把分数和偏差翻译成人话：错在哪 → 为什么会错 → 给 1–2 个纠正动作；并按周编排计划、用 TTS 在组间播报。</dd></div>
-          <div class="r"><dt><b>6 产品</b>DELIVER</dt><dd>记录与趋势、评估报告、动作库、课程与装备推荐位。这是「完整系统」的骨架，也是工作量最容易注水的地方，因此先划边界。</dd></div>
-        </dl>
+        <p class="note"><b>阶段对应：</b>M1 只验证 RQ1 的计数与角度；RQ2 在 M2–M3 做；RQ3 在 M3–M4 做小样本探索。以上阈值是预先写下的工作目标，不是结果；预实验后若调整，需记录原因并保持测试集独立。</p>
+
+        <p class="note"><b>如果 H2 不成立：</b>系统对外不宣称「标准度」，改用「运动学偏离度」，并把这一限制写进论文讨论。为了通过而临时调低阈值，会把研究变成演示。</p>
       </div>
     </section>
 
@@ -382,52 +850,141 @@
     <section class="sheet" id="s04">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">04 / 姿态识别与技术选型</p>
-          <h2>为什么是「检测 + 关键点」两段式，以及为什么不用 YOLO<span class="time">阅读 3 min</span></h2>
+          <p class="k">04 / 技术路线复核</p>
+          <h2>不推翻终点，调整到达顺序<span class="time">阅读 4 min</span></h2>
         </div>
 
-        <p class="lead">行业里最常见的做法是用 YOLO 系检测器框出人，再叠一个关键点模型。本课题同样走两段式，但检测器换成 <b>RTMDet</b>——结构一样，取舍不同，理由有三：</p>
-
-        <div class="trio">
-          <div>
-            <span class="n">01</span>
-            <h4>和关键点同源</h4>
-            <p>RTMDet 与 RTMPose 同出 OpenMMLab：坐标系、预处理、后处理、导出工具链（MMDeploy）一致，两段拼接几乎没有胶水代码，也便于统一做量化。</p>
-          </div>
-          <div>
-            <span class="n">02</span>
-            <h4>许可证干净</h4>
-            <p>RTMDet / RTMPose 为 Apache-2.0；YOLO 系（v5–v26）为 AGPL-3.0。毕设阶段都不影响，但一旦要商用或闭源分发，AGPL 会传染，这是要在选型时就避开的坑。</p>
-          </div>
-          <div>
-            <span class="n">03</span>
-            <h4>尺寸刚好</h4>
-            <p>nano 档约 0.7 GFLOPs 量级，320 输入在手机 CPU / GPU 上都留有余量；精度不够时再换 tiny 档，接口不变，只换权重。</p>
-          </div>
-        </div>
+        <p class="lead">v1 的路线是「Flutter + RTMDet-nano + RTMPose-t，全端侧，30 fps」。本周复核发现，真正影响 M1 的不是模型选择，而是移动构建链、两段模型与界面同时开工造成的耦合。建议先把验证链路与产品封装解耦。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 2</b>技术选型对照（每个环节都比过才定）</p>
+          <p class="cap"><b>表 4</b>三条可选路线及本周判断</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:104px">环节</th><th>候选</th><th style="width:18%">选择</th><th style="width:32%">理由</th></tr></thead>
+              <thead><tr><th style="width:16%">选项</th><th style="width:23%">组成</th><th style="width:19%">优点</th><th style="width:27%">风险 / 代价</th><th>判断</th></tr></thead>
               <tbody>
-                <tr><td><b>人体检测</b></td><td>RTMDet-nano / tiny / YOLO 系 / PicoDet / RF-DETR</td><td>RTMDet-nano（备选 tiny）</td><td>与 RTMPose 同源、Apache-2.0、320 输入在手机上留有余量；换 tiny 只换权重不改接口</td></tr>
-                <tr><td><b>关键点</b></td><td>RTMPose-t/s · BlazePose(33) · MoveNet(17) · YOLO-Pose</td><td>RTMPose-t（SimCC 头）</td><td>在 ROI 上推理精度稳；17 点够四维评分，需要手指细节时切 26 点或换 33 点模型</td></tr>
-                <tr><td><b>时序建模</b></td><td>纯几何规则 / DTW 模板 / ST-GCN / TCN / Transformer</td><td>规则 + DTW 起步</td><td>冷启动不需要标注数据，每一步可解释；ST-GCN 作为二期升级</td></tr>
-                <tr><td><b>评分</b></td><td>手工权重 / 学习排序 / AQA 回归模型</td><td>分项加权 + 标注校准</td><td>先保证「说得清」，再用标注数据校准权重与阈值</td></tr>
-                <tr><td><b>动作分段</b></td><td>阈值状态机 / 峰值检测 / 序列模型</td><td>角度阈值状态机</td><td>一次动作有明确起止相位，规则足够；误分段再用平滑与最小间隔约束修</td></tr>
-                <tr><td><b>教练</b></td><td>云端 LLM API / 端侧小模型 / 纯规则模板</td><td>云端 LLM（可降级）</td><td>只传特征不传视频；断网时回落规则提示，不影响训练</td></tr>
-                <tr><td><b>语音</b></td><td>系统 TTS / 云 TTS / 预录音频</td><td>系统 TTS 起步</td><td>免费、离线、延迟低；云 TTS 作为音色升级项</td></tr>
-                <tr><td><b>客户端</b></td><td>Flutter / React Native / 原生双端</td><td>Flutter</td><td>一套代码双端，相机与推理插件生态够用，维护成本最低</td></tr>
+                <tr>
+                  <td><b>A · 原生端侧</b><br><span class="small">v1 方案</span></td>
+                  <td>Flutter + RTMDet-nano + RTMPose-t；手机端本地推理</td>
+                  <td>离线、隐私、最贴近终态；端侧 30 fps 路线清楚</td>
+                  <td>先装 Flutter / Android 工具链；两段模型 + UI 并行；调试周期长；M1 风险高</td>
+                  <td><span class="tag">保留</span><br><span class="small">终态与精度备选</span></td>
+                </tr>
+                <tr>
+                  <td><b>B · Web / PWA 验证壳</b></td>
+                  <td>浏览器摄像头 + PoseLandmarker 33 点；Python 离线核验；FastAPI / SQLite 存记录</td>
+                  <td>环境已就绪；两天内可验证；视频不出机；多端可访问</td>
+                  <td>浏览器性能需实测；2D 33 点；移动封装后置；需处理同一规则的实现一致性</td>
+                  <td><span class="tag next">建议先走</span><br><span class="small">服务于 M1</span></td>
+                </tr>
+                <tr>
+                  <td><b>C · 双轨并行</b></td>
+                  <td>A + B 同时推进</td>
+                  <td>看似分散风险</td>
+                  <td>时间和注意力不允许；两边都做不深，M1 最容易被拖垮</td>
+                  <td><span class="tag wait">不建议</span></td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="note">
-          <b>检测器为什么每 3 帧才跑一次：</b>检测框在相邻帧之间几乎不变，逐帧检测属于浪费。做法是检测一次、跟踪（或直接复用）三帧，中间帧靠 EMA 平滑的框裁 ROI。这样检测的 6–8ms 被摊到 2–3ms，主链路才腾得出预算给关键点与渲染。
+        <div class="cards">
+          <div>
+            <span class="k">WHY · 感知</span>
+            <h4>单人家用不必先上两段式</h4>
+            <p>PoseLandmarker 自身包含检测与跟踪，直接给出 33 个关键点（含足部），在单人场景下先省掉独立人体框。RTMDet + RTMPose 不删除，转为精度对照与升级路线。</p>
+          </div>
+          <div>
+            <span class="k">WHY · 载体</span>
+            <h4>Web 只是验证壳，不是终点</h4>
+            <p>先用 Windows 浏览器与现有 Node 环境把感知—指标—反馈跑通；移动端仍要可用。若最终交付必须是原生 App，在 M2 后统一做封装，避免第一周就背上构建链。</p>
+          </div>
+          <div>
+            <span class="k">WHY · 架构</span>
+            <h4>规则一次定义，两处验证</h4>
+            <p>评分规则做成纯函数与版本化配置，配黄金用例；Web 运行时和 Python 离线分析只负责调用同一份规则。这样以后即使迁到 Flutter，也无需重写评分逻辑。</p>
+          </div>
         </div>
+
+        <figure class="diagram">
+          <div class="fig">
+            <svg viewBox="0 0 1000 430" role="img" aria-labelledby="fig1Title fig1Desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="fig1Title">双闭环：现场实时闭环与离线校准闭环</title>
+              <desc id="fig1Desc">上半部分是运行时的现场闭环：单目摄像头、PoseLandmarker 33 关键点、测量层、判定层、反馈层依次连接，并通过语音与骨架提示回到下一次动作。下半部分是离线闭环：自采视频与专家标注、误差分析校准、阈值与权重配置、黄金用例回归；日志从运行时流向离线数据，规则配置回写到运行时。</desc>
+              <defs>
+                <marker id="aGray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#8495a6"/></marker>
+                <marker id="aTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1a8f82"/></marker>
+                <marker id="aBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1c5683"/></marker>
+              </defs>
+              <g font-family="'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif">
+                <rect x="0" y="0" width="1000" height="180" rx="2" fill="#fbfcfd" stroke="#e5e9ef"/>
+                <text x="20" y="27" font-family="Consolas,monospace" font-size="9.5" letter-spacing="1.3" fill="#147266">RUNTIME / 现场闭环 · 浏览器本机，视频不出机</text>
+
+                <rect x="60" y="52" width="150" height="62" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="135" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10233b">单目摄像头</text>
+                <text x="135" y="96" text-anchor="middle" font-size="10.2" fill="#78879a">720p · 30fps</text>
+
+                <rect x="235" y="52" width="160" height="62" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="315" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10233b">PoseLandmarker</text>
+                <text x="315" y="96" text-anchor="middle" font-size="10.2" fill="#78879a">33 点 + 可见度</text>
+
+                <rect x="420" y="52" width="150" height="62" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="495" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10233b">测量层</text>
+                <text x="495" y="96" text-anchor="middle" font-size="10.2" fill="#78879a">归一化 / 滤波 / 角度</text>
+
+                <rect x="595" y="52" width="160" height="62" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="675" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10233b">判定层</text>
+                <text x="675" y="96" text-anchor="middle" font-size="10.2" fill="#78879a">分段 / 计数 / 评分</text>
+
+                <rect x="780" y="52" width="150" height="62" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="855" y="77" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10233b">反馈层</text>
+                <text x="855" y="96" text-anchor="middle" font-size="10.2" fill="#78879a">骨架叠加 / 语音</text>
+
+                <line x1="213" y1="83" x2="232" y2="83" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+                <line x1="398" y1="83" x2="417" y2="83" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+                <line x1="573" y1="83" x2="592" y2="83" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+                <line x1="758" y1="83" x2="777" y2="83" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+
+                <path d="M 855 114 L 855 150 L 135 150 L 135 116" fill="none" stroke="#1a8f82" stroke-width="1.4" marker-end="url(#aTeal)"/>
+                <text x="495" y="142" text-anchor="middle" font-size="10.8" fill="#147266">即时提示 → 用户执行 → 下一次动作</text>
+
+                <rect x="0" y="218" width="1000" height="185" rx="2" fill="#f8fafc" stroke="#e5e9ef"/>
+                <text x="20" y="242" font-family="Consolas,monospace" font-size="9.5" letter-spacing="1.3" fill="#1c5683">RESEARCH / 离线闭环 · Python 工作台</text>
+
+                <rect x="40" y="264" width="210" height="64" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="145" y="291" text-anchor="middle" font-size="12" font-weight="700" fill="#10233b">自采视频 + 专家标注</text>
+                <text x="145" y="309" text-anchor="middle" font-size="10.1" fill="#78879a">起止帧 · 错误类型 · 分数</text>
+
+                <rect x="280" y="264" width="180" height="64" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="370" y="291" text-anchor="middle" font-size="12" font-weight="700" fill="#10233b">误差分析 / 校准</text>
+                <text x="370" y="309" text-anchor="middle" font-size="10.1" fill="#78879a">角度 MAE · 计数误差 · ICC</text>
+
+                <rect x="585" y="264" width="180" height="64" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="675" y="291" text-anchor="middle" font-size="12" font-weight="700" fill="#10233b">阈值 / 权重配置</text>
+                <text x="675" y="309" text-anchor="middle" font-size="10.1" fill="#78879a">rules.json · 版本化</text>
+
+                <rect x="800" y="264" width="160" height="64" rx="2" fill="#ffffff" stroke="#d2dae3"/>
+                <text x="880" y="291" text-anchor="middle" font-size="12" font-weight="700" fill="#10233b">黄金用例 / 回归</text>
+                <text x="880" y="309" text-anchor="middle" font-size="10.1" fill="#78879a">同输入 → 同输出</text>
+
+                <line x1="253" y1="296" x2="277" y2="296" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+                <line x1="463" y1="296" x2="582" y2="296" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+                <line x1="768" y1="296" x2="797" y2="296" stroke="#8495a6" stroke-width="1.3" marker-end="url(#aGray)"/>
+
+                <path d="M 120 180 L 120 261" fill="none" stroke="#8495a6" stroke-width="1.2" stroke-dasharray="4 5" marker-end="url(#aGray)"/>
+                <text x="130" y="204" font-size="10" fill="#718394">关键点日志 / 标签</text>
+
+                <path d="M 675 264 L 675 184" fill="none" stroke="#1c5683" stroke-width="1.2" stroke-dasharray="4 5" marker-end="url(#aBlue)"/>
+                <text x="686" y="204" font-size="10" fill="#1c5683">规则配置回写</text>
+              </g>
+            </svg>
+          </div>
+          <div class="figcap"><b>图 1</b>双闭环：上半是用户现场的实时闭环（视频不出机），下半是开发期的离线校准闭环。会话日志与专家标注进入离线分析，阈值 / 权重以版本化配置回写运行时；改一次规则，必须回归一次黄金用例。</div>
+        </figure>
+
+        <p class="note"><b>投影边界：</b>单目 2D 得到的是「图像平面关节角」，不是三维关节角；相机偏航、俯仰会改变读数。后续每个片段都记录机位，正面与侧面指标分开评估，论文中不使用「真实关节角」这类措辞。</p>
+
+        <p class="note"><b>这不是对 v1 的推翻：</b>「移动可用、端侧推理、隐私优先、不做单点检测」四条红线全部保留。改变的是先验证感知与评分，再决定 Web / PWA、Flutter 或原生封装的投入比例；该判断需在 1/2 前得到确认（见 09 节）。</p>
       </div>
     </section>
 
@@ -435,46 +992,68 @@
     <section class="sheet" id="s05">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">05 / 动作评分与归因方法</p>
-          <h2>把「标准不标准」拆成四个可算的量<span class="time">阅读 3 min</span></h2>
+          <p class="k">05 / 指标与评分</p>
+          <h2>四维评分，先过门控再算分<span class="time">阅读 4 min</span></h2>
         </div>
 
-        <p class="lead">评分的难点不是算出一个数，而是让这个数站得住：每一分都要能指回哪一帧、哪个关节，并且能用外部标注验证。</p>
+        <p class="lead">v1 给出四个维度和权重，但仍停在定义层。本版把它们拆成「坐标归一化 → 质量门控 → 分段 → 维度计算 → 证据链」。评分单元是 rep，不是帧；帧级平均会被停留时间和帧率稀释。</p>
+
+        <div class="formulas">
+          <p><b class="k">JOINT ANGLE</b>θ<sub>ABC</sub> = arccos( ((A − B) · (C − B)) / (‖A − B‖ · ‖C − B‖) )</p>
+          <p><b class="k">NORMALIZE</b>p′<sub>i</sub> = (p<sub>i</sub> − h<sub>hip</sub>) / L<sub>torso</sub></p>
+          <p><b class="k">SCORE</b>S = 0.40·S<sub>std</sub> + 0.25·S<sub>rom</sub> + 0.20·S<sub>tempo</sub> + 0.15·S<sub>stab</sub></p>
+          <p class="sub">角度对尺度不敏感；位移、幅度类指标用躯干长度归一化。权重沿用 v1 初值，按动作配置，最终以专家校准结果为准。</p>
+        </div>
+
+        <div class="quote">
+          低置信度帧的正确处理是「不出分」，而不是「给 0 分」——「不知道」和「做错了」是两件事。
+        </div>
+
+        <dl class="rows">
+          <div class="r">
+            <dt><b>01 · 测量</b>MEASURE</dt>
+            <dd>计算关节角、角速度、躯干倾角与归一化位移；每个量都同时保留左右侧与可见度。先只取可见关节，遮挡不硬补。</dd>
+          </div>
+          <div class="r">
+            <dt><b>02 · 门控</b>VALIDITY</dt>
+            <dd>检查关键点可见度、有效帧比例与帧间抖动。短时遮挡可在相邻帧之间插值；长时缺失或整体可见度不足时，本次 rep 标记为 <span class="pending">low_confidence</span>，不参与综合分。有效帧不足的组直接不出分。</dd>
+          </div>
+          <div class="r">
+            <dt><b>03 · 分段</b>SEGMENT</dt>
+            <dd>每个动作定义主相位角（如深蹲膝角、俯卧撑肘角），用带滞回的状态机判断上端 / 下端与中间相位，要求最短驻留时间，避免在阈值附近抖动造成重复计数。</dd>
+          </div>
+          <div class="r">
+            <dt><b>04 · 计分</b>SCORE</dt>
+            <dd>标准度取关键相位处关节角与目标带的偏差；幅度看向心 / 离心峰峰值；节奏取相位时长比与组内变异；稳定性取躯干角度摆动、左右对称差。四维分别映射到 0–100，再按动作权重合成。</dd>
+          </div>
+          <div class="r">
+            <dt><b>05 · 归因</b>EVIDENCE</dt>
+            <dd>每个错误带动作、rep、相位、帧号、关节、偏差量、可见度与建议文本；同一时刻只输出一个最高优先级纠错，避免语音刷屏。组内取中位数与离散度，不只报单次最好成绩。</dd>
+          </div>
+        </dl>
 
         <div class="tbl">
-          <p class="cap"><b>表 3</b>四维评分定义（初版权重，待标注数据校准）</p>
+          <p class="cap"><b>表 5</b>M1 动作的相位与首期指标（平板支撑列入动作库，M1 暂不计分）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:16%">维度</th><th style="width:32%">怎么算</th><th style="width:26%">典型错误</th><th style="width:12%">权重</th></tr></thead>
+              <thead><tr><th style="width:12%">动作</th><th style="width:22%">动作相位</th><th style="width:40%">首期指标 / 候选错误</th><th>优先机位</th></tr></thead>
               <tbody>
-                <tr><td><b>标准度</b></td><td>关键关节角与参考模板的偏差（如深蹲最低点膝角 80–100°）</td><td>蹲得过浅、膝盖内扣</td><td>40%</td></tr>
-                <tr><td><b>幅度</b></td><td>关节位移与身高的归一化比值，逐 rep 取中位</td><td>半程硬拉、推举不过头</td><td>25%</td></tr>
-                <tr><td><b>节奏</b></td><td>向心 / 离心时长比与组内变异系数</td><td>下放太快、借力甩起</td><td>20%</td></tr>
-                <tr><td><b>稳定性</b></td><td>躯干倾角波动、左右不对称度</td><td>塌腰、左右偏移</td><td>15%</td></tr>
+                <tr><td><b>深蹲</b></td><td>髋伸展 → 下蹲 → 起立</td><td>膝角、下蹲深度、躯干前倾、离心 / 向心时长；候选错误：深度不足、膝内扣、节奏过快</td><td>侧面 + 正面（膝内扣）</td></tr>
+                <tr><td><b>俯卧撑</b></td><td>肘屈 → 肘伸</td><td>肘角、肩—髋—踝躯干线、节奏；候选错误：深度不足、塌腰 / 撅臀</td><td>侧面</td></tr>
+                <tr><td><b>开合跳</b></td><td>打开 → 合拢</td><td>肩外展角、踝距 / 身高、左右对称、节奏；候选错误：手臂幅度不足、双脚开合不足</td><td>正面</td></tr>
+                <tr><td><b>平板支撑</b></td><td>保持（无 rep）</td><td>肩—髋—踝夹角、保持时长、髋部偏移；用于计时与等价于「rep」的稳定段</td><td>侧面</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <h3>可解释性<span class="en">Explainability</span></h3>
-        <p>每个分数都带一条「证据链」：<code>维度 → 关键帧 → 关节 → 偏差量</code>。例如「标准度 62 / 右膝内扣 14°，出现在第 3 个 rep 的最低点」。这条链既用于界面提示，也是论文里说明方法可解释性的依据。</p>
-
-        <h3>效度校准<span class="en">Validity</span></h3>
-        <p>不主张「绝对准」，主张「可校准」。做法是请 1–2 名持证教练对 200 条样本打分，与本系统分数计算 Spearman 相关与 ICC 一致性；论文只报这个实测数字，不报主观设定的准确率。权重与阈值按校准结果调整一次，并在报告中留痕。</p>
-
-        <div class="tbl">
-          <p class="cap"><b>表 4</b>与「只做检测」类作品的差别</p>
-          <div class="tw">
-            <table>
-              <thead><tr><th style="width:16%"></th><th>只做检测（常见做法）</th><th>本课题</th></tr></thead>
-              <tbody>
-                <tr><td><b>输出</b></td><td>人框 / 骨架 / 动作类别</td><td>分项分 + 综合分 + 错误类型 + 纠正动作 + 周计划</td></tr>
-                <tr><td><b>用户拿到什么</b></td><td>一张画着线的图</td><td>「蹲浅了 8 cm，膝盖内扣，今天做 3 组 × 12」</td></tr>
-                <tr><td><b>技术难点</b></td><td>单帧分类</td><td>时序分段 + 可解释评分 + 归因 + 计划生成</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="evidence">
+          <div class="row"><b>OBSERVATION</b><span>深蹲 rep #3 · 正面机位 · 最低点第 1247 帧 · 右膝横向偏移 12° · 可见度 0.91</span></div>
+          <div class="row"><b>EVIDENCE</b><span>连续 3 帧成立 · 相对目标带偏差 +7° · 关联骨架截图与关键帧</span></div>
+          <div class="row sig"><b>OUTPUT</b><span>标准度扣分 → 语音「右膝向外打开，对准第二脚趾」；报告中保留原始证据链</span></div>
         </div>
+
+        <p class="note"><b>没有经过验证的规则，不进入实时提示：</b>「膝内扣」这类正面指标对机位、鞋和站距敏感，先作为候选错误；只有通过 RQ1/RQ2 的证据筛选后，才允许触发语音。机位偏航会改变角度读数，所有片段必须记录拍摄角度。</p>
       </div>
     </section>
 
@@ -482,49 +1061,62 @@
     <section class="sheet" id="s06">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">06 / 大模型与 Agent 设计</p>
-          <h2>三个角色，一条输入输出契约<span class="time">阅读 2 min</span></h2>
+          <p class="k">06 / 数据与效度</p>
+          <h2>没有校准的数据，不配叫标准度<span class="time">阅读 4 min</span></h2>
         </div>
 
-        <p class="lead">大模型在本系统里不承担感知，只承担「解释」与「编排」。它拿到的是已经量化好的特征，输出的是能照着做的指令——这条契约决定了它不是聊天框。</p>
+        <p class="lead">v1 提到找 1–2 名持证教练标注 200 条，但没有回答：公开数据能不能用、采多少、怎么标注、怎么避免自证。本版把数据分成「公开数据辅助」与「自采数据主证据」，先做 pilot 再扩。</p>
 
-        <div class="cards">
+        <div class="two">
           <div>
-            <span class="k">AGENT 01 · 二期</span>
-            <h4>诊断 Agent</h4>
-            <p>输入结构化 JSON（动作、四维分、关键帧角度偏差、历史同动作对比），输出「一句话结论 + 两条纠正 + 一条降阶替代动作」。RAG 检索教材与动作要领，引用可追溯。</p>
+            <span class="t in">PUBLIC · 公开数据</span>
+            <p>UI-PRMD、KIMORE、Fitness-AQA 等可帮助理解动作、错误类型与关键点标注；它们的设备、视角、动作与居家单目不同，不能直接作为本系统的最终效度证据。适合做背景对照与错误 taxonomy。</p>
           </div>
           <div>
-            <span class="k">AGENT 02 · 二期</span>
-            <h4>计划 Agent</h4>
-            <p>读上周完成率、主观疲劳、分项分变化，输出下周组数 / 次数 / 强度，并解释「为什么这样加量」。这是「分析」从单次动作升到周期的关键。</p>
-          </div>
-          <div>
-            <span class="k">AGENT 03 · 一期末</span>
-            <h4>陪练 Agent</h4>
-            <p>训练中语音回合：报数、提醒「腰别塌」「下蹲再深一点」、组间倒计时。用系统 TTS，离线可用，不依赖网络。</p>
+            <span class="t out">SELF-COLLECTED · 自采数据</span>
+            <p>围绕居家单目、目标动作与评分口径采集；样本小但场景一致。先做 3 人 pilot 检查流程，再扩到 8–10 人；专家盲评是评分效度的关键，不是可选项。</p>
           </div>
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 5</b>输入输出契约（示意）</p>
+          <p class="cap"><b>表 6</b>最小数据协议（截至 12/29 尚未开始采集）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:22%">字段</th><th>内容</th><th style="width:30%">约束</th></tr></thead>
+              <thead><tr><th style="width:17%">项目</th><th>设计</th></tr></thead>
               <tbody>
-                <tr><td><code>exercise</code></td><td>动作标识（squat / deadlift / …）</td><td>枚举，10 个基础动作</td></tr>
-                <tr><td><code>scores</code></td><td>四维分项分 + 综合分</td><td>0–100，保留整数</td></tr>
-                <tr><td><code>deltas</code></td><td>关键帧关节角偏差</td><td>度数；仅传数值，不传图像</td></tr>
-                <tr><td><code>history</code></td><td>近 4 周同动作趋势</td><td>聚合值，最多 8 个点</td></tr>
-                <tr><td><code>output</code></td><td>结论 / 纠正 / 降阶动作 / 计划</td><td>固定字段，便于渲染与留痕</td></tr>
+                <tr><td><b>参与者</b></td><td>3 人 pilot → 8–10 人主集；身高 / 体型尽量多样；能完成自重动作且无正在治疗中的损伤；不做医学筛查与诊断。</td></tr>
+                <tr><td><b>动作 × 机位</b></td><td>深蹲：正面 + 侧面；俯卧撑：侧面；开合跳：正面；平板支撑：侧面。每个片段记录动作、机位、距离与器材。</td></tr>
+                <tr><td><b>重复</b></td><td>每个动作 2 组 × 6–10 次（平板支撑 2 组 × 20–30 秒），组间 1–2 分钟；覆盖前 / 后段疲劳变化。</td></tr>
+                <tr><td><b>拍摄</b></td><td>1080p / 30fps；手机或笔记本；固定三脚架或稳定支撑；2–3 米；前侧均匀光；地面标记站位。</td></tr>
+                <tr><td><b>标注</b></td><td>2 人独立标 rep 起止帧、最低点、错误类型；抽样子集由「至少 1 名持证教练 / 体育教师 + 1 名受训评分者」给四维分；先培训评分表，再盲评。</td></tr>
+                <tr><td><b>标注规模</b></td><td>rep 事件目标 ≥ 200（含起止帧 / 错误类型）；专家四维评分抽取 40–60 个代表组片段，覆盖动作、机位与水平。</td></tr>
+                <tr><td><b>划分</b></td><td>按参与者划分校准集与测试集，绝不按帧随机划分；阈值只在校准集调，测试集只评测一次。</td></tr>
+                <tr><td><b>伦理与隐私</b></td><td>知情同意；不纳入未成年人；不适即停；原始视频本地脱敏保存，只上传关键点与会话摘要；论文只报聚合结果，不做医疗建议。</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="note">
-          <b>降级策略：</b>网络不可用或响应超时时，教练层回落到本地规则模板（按错误类型映射固定建议），训练流程不中断，事后补发诊断请求。
-        </div>
+        <dl class="rows">
+          <div class="r">
+            <dt><b>L0 · 工程</b>RUNTIME</dt>
+            <dd>帧率、p95 延迟、崩溃率。先证明系统能在演示机上稳定跑，而非只在开发环境里能跑。</dd>
+          </div>
+          <div class="r">
+            <dt><b>L1 · 测量</b>MEASURE</dt>
+            <dd>角度 MAE、计数误差、缺失率、帧间抖动。对应 RQ1，也是 M1 的主要证据。</dd>
+          </div>
+          <div class="r">
+            <dt><b>L2 · 判断</b>JUDGE</dt>
+            <dd>评分者间 ICC / κ、系统—专家 ICC、错误 F1。先验证人之间能否一致，再验证系统是否接近人。</dd>
+          </div>
+          <div class="r">
+            <dt><b>L3 · 体验</b>IMPROVE</dt>
+            <dd>SUS、完成率、反馈前后综合分变化。小样本只作探索性证据，不夸大因果。</dd>
+          </div>
+        </dl>
+
+        <p class="note"><b>统计口径：</b>小样本必须同时报告点估计与 95% 置信区间；系统阈值不能在测试集上调；若评分者之间本身一致性很低，先修评分表，不把矛盾归咎于模型。结论只覆盖本研究的方便样本与居家场景。</p>
       </div>
     </section>
 
@@ -532,32 +1124,56 @@
     <section class="sheet" id="s07">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">07 / 实时性与端侧预算</p>
-          <h2>单帧 25ms 以内，30fps 留有余量<span class="time">阅读 2 min</span></h2>
+          <p class="k">07 / 教练层边界</p>
+          <h2>实时提示不交给大模型，周计划规则先行<span class="time">阅读 3 min</span></h2>
         </div>
 
-        <p class="lead">实时性是端侧方案的硬约束。下表把一帧的预算逐段拆开，任何一段超支都能定位到具体环节，而不是笼统地说「有点卡」。</p>
+        <p class="lead">v1 把教练层分成诊断、计划、陪练三个 Agent。本周只保留一条纪律：什么必须在实时回路里，什么必须拿到离线后再做。三者重新落位如下。</p>
+
+        <div class="two">
+          <div>
+            <span class="t in">REAL-TIME · 实时陪练</span>
+            <p>规则引擎，离线可用；用确定的错误码触发预定义话术；带置信度、最短驻留、冷却和单次只提示一条。不是 LLM，不能依赖网络或 API 延迟。</p>
+          </div>
+          <div>
+            <span class="t out">PERIODIC · 诊断与计划</span>
+            <p>规则先根据完成率、评分趋势、疲劳与时间约束生成计划骨架；LLM + RAG（M3 后）在这个骨架内解释与措辞，不独立决定加量；输入是结构化特征而不是视频，输出受动作白名单与组次边界约束，并留痕可审计。</p>
+          </div>
+        </div>
+
+        <dl class="rows">
+          <div class="r">
+            <dt><b>即时</b>DURING SET</dt>
+            <dd>只提示当前最值得改的一件事；语音 + 骨架高亮；同一错误在冷却期内不重复播报；低置信度时不说话。</dd>
+          </div>
+          <div class="r">
+            <dt><b>组间</b>BETWEEN SETS</dt>
+            <dd>1–2 条带证据帧的纠正；显示「错在哪、下一次怎么改」；超过 2 条会分散注意，不做。</dd>
+          </div>
+          <div class="r">
+            <dt><b>周报</b>WEEKLY</dt>
+            <dd>趋势、完成率、下周计划；LLM 在这里解释「为什么加量 / 为什么降阶」，并引用过去数据；不能凭空生成新的动作或诊断。</dd>
+          </div>
+        </dl>
 
         <div class="tbl">
-          <p class="cap"><b>表 6</b>单帧耗时预算</p>
+          <p class="cap"><b>表 7</b>教练层输入输出契约（M3 后执行）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:22%">阶段</th><th style="width:15%">预算</th><th>做法</th></tr></thead>
+              <thead><tr><th style="width:16%">维度</th><th>约定</th></tr></thead>
               <tbody>
-                <tr><td>相机取帧</td><td>33 ms / 帧</td><td>1080p 采集、720p 进管线，NV21 直送，避免格式转换拷贝</td></tr>
-                <tr><td>人体检测（RTMDet-nano）</td><td>≤ 8 ms<br><span class="small">每 3 帧一次，均摊 ≈3 ms</span></td><td>320×320 输入、int8 量化；三帧复用同一框并做 EMA 平滑，框按 1.2 倍扩边</td></tr>
-                <tr><td>关键点（RTMPose-t）</td><td>≤ 10 ms</td><td>只对 ROI 推理（192×256），ROI 为空的帧直接跳过，不做无谓计算</td></tr>
-                <tr><td>特征 + 评分</td><td>≤ 3 ms</td><td>纯几何运算，无矩阵求解，放在采集回调里同步跑</td></tr>
-                <tr><td>骨架渲染</td><td>≤ 5 ms</td><td>自绘 Canvas，仅画关键点与必要连线，不做后处理滤镜</td></tr>
-                <tr><td>语音 / 大模型</td><td>异步</td><td>独立线程 + 队列，永不阻塞主链路；超时直接丢弃提示</td></tr>
+                <tr><td><b>输入</b></td><td>动作 ID、四维分、错误码、关键帧偏差、可见度、近 4 周趋势、完成率、RPE / 疲劳、用户可用器材与时间约束；不发送视频帧、头像或语音。</td></tr>
+                <tr><td><b>输出</b></td><td>固定 JSON：下周日程（动作 / 组数 / 次数 / 强度）、2–3 条解释、引用 ID；不输出医学诊断、不吃药建议、不创造不在白名单里的动作。</td></tr>
+                <tr><td><b>安全</b></td><td>所有计划先过规则验证器（动作白名单、组次上下限、禁忌组合）；失败或超时则回落为本地模板计划，训练不中断。</td></tr>
+                <tr><td><b>留痕</b></td><td>保存提示版本、模型名、输入摘要、输出、用户是否采纳；用于论文中的可复现性与错误分析，不保存原始视频。</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="note">
-          <b>为什么敢写在端侧：</b>同类端侧系统已有先例——辅助驾驶机器人可以在千元级旧手机上完成实时推理与姿态控制。本课题的模型更小、输入更单一，预算有结余。
-        </div>
+        <p class="note"><b>渐进负荷不由 LLM 自由决定：</b>先用可解释规则（完成率、评分趋势、主观疲劳、时间约束）生成组次上限与强度区间，LLM 只负责措辞与解释；每一条加量理由都要能回溯到输入数据。这比让模型直接「编一份计划」更适合答辩追问与安全检查。</p>
+
+        <p class="note"><b>LLM 的评估不刷聊天文案：</b>取 10 份周计划，由 2 名评审按「安全性、可执行性、个性化依据」打分；同时检查每条建议是否能追溯到输入数据。M1 / M2 不接 LLM——先让评分可信，再让计划聪明。</p>
       </div>
     </section>
 
@@ -565,28 +1181,94 @@
     <section class="sheet" id="s08">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">08 / 风险清单与对策</p>
-          <h2>五件最可能翻车的事<span class="time">阅读 2 min</span></h2>
+          <p class="k">08 / 12 天计划</p>
+          <h2>12 天，3 个闸门，3 个止损条件<span class="time">阅读 4 min</span></h2>
+        </div>
+
+        <p class="lead">现在离 M1 只剩 12 天。M1 的标准不是「页面跑起来」，而是「一条可复算的算法链跑起来」：摄像头 → 关键点 → 指标 → 分段 / 计数 → 可解释反馈，并同时留下性能与误差证据。</p>
+
+        <div class="cards">
+          <div>
+            <span class="k">GATE 01 · 1/2</span>
+            <h4>感知烟测</h4>
+            <p>真实摄像头跑通 PoseLandmarker；33 点覆盖；连续 60 秒不崩溃。记录 FPS、端到端延迟与浏览器版本，不在假数据上过关。</p>
+          </div>
+          <div>
+            <span class="k">GATE 02 · 1/5</span>
+            <h4>动作基线</h4>
+            <p>深蹲、俯卧撑、开合跳能由同一规则状态机计数；与人工计数差 ≤ 1 次 / 组；每个动作至少 2 个可解释指标；低置信度能拒绝出分。</p>
+          </div>
+          <div>
+            <span class="k">GATE 03 · 1/10</span>
+            <h4>M1 演示</h4>
+            <p>≥ 20 FPS（演示机），p95 提示延迟 ≤ 150 ms；≥ 10 段测试片段与误差结果表；可复现的启动方式。仍不接登录、LLM 与完整 UI。</p>
+          </div>
         </div>
 
         <div class="tbl">
-          <p class="cap"><b>表 7</b>风险、影响与对策</p>
+          <p class="cap"><b>表 8</b>12/30–1/10 的日级推进表（按闸门切分）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:20%">风险</th><th style="width:17%">影响</th><th>对策</th></tr></thead>
+              <thead><tr><th style="width:16%">日期</th><th style="width:28%">要做什么</th><th>产出 / 通过条件</th></tr></thead>
               <tbody>
-                <tr><td><b>拍摄角度 / 距离不规范</b></td><td>关键点抖动，误判「做错了」</td><td>入镜引导（人体框与距离提示）+ 质量门控：置信度低于阈值不给分，先提示重拍</td></tr>
-                <tr><td><b>遮挡、宽松衣物</b></td><td>关节缺失，分数不可信</td><td>时序插值补齐；只对可见关节计分，并在报告里标注该帧有效度</td></tr>
-                <tr><td><b>评分主观、缺乏权威性</b></td><td>分数站不住，评审被追问</td><td>外部标注 200 条，计算一致性（Spearman / ICC），作为效度证据写进论文</td></tr>
-                <tr><td><b>数据与版权</b></td><td>数据集不能商用 / 不能公开</td><td>优先公开集（UI-PRMD、KIMORE、Fitness-AQA）+ 自采补充；只报指标，不发布原始视频</td></tr>
-                <tr><td><b>时间被考研切碎</b></td><td>进度断档，寒假赶不上</td><td>12-20 前主动冻结并写进计划（09 节）；冻结期只做每周 2 小时阅读与记录</td></tr>
+                <tr><td><b>12/30 – 1/1</b></td><td>路线定稿；建项目仓库；模型与 WASM 资源本地化；浏览器摄像头 → 33 点骨架</td><td>G1 烟测可复现：60 秒不崩溃，记录 FPS / 延迟；不引入登录与数据库</td></tr>
+                <tr><td><b>1/2 – 1/3</b></td><td>测量层：归一化、平滑、膝 / 肘角；深蹲状态机与计数；第一张骨架叠加</td><td>能对一段深蹲视频输出 rep 数与关键角度；至少 1 个错误候选可回溯</td></tr>
+                <tr><td><b>1/4 – 1/5</b></td><td>补俯卧撑、开合跳；质量门控；在真实镜头前检查视角影响</td><td>G2 初检：3 个动作中至少 2 个能计数；低置信度不出分</td></tr>
+                <tr><td><b>1/6 – 1/7</b></td><td>采 pilot 片段（≥ 10 段）；人工标起止帧与计数；记录失败样例</td><td>测试片段表 + 人工计数；所有失败原因归类</td></tr>
+                <tr><td><b>1/8 – 1/9</b></td><td>只用 pilot 集校准阈值；修复最致命的 3 个问题；加黄金用例回归</td><td>计数误差表；修复前后对比；测试集不参与调参</td></tr>
+                <tr><td><b>1/10</b></td><td>M1 演示与 Go / No-Go；写 M1 结果页</td><td>G3 通过或明确失败；下一阶段是否进入 UI / 数据采集有结论</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="note">
-          <b>最大的风险不是技术，是范围：</b>商城、社区、内容每个都做一点，最后每个都不可用。所以首期只保留「推荐位 + 外链」，把力气压在识别、评分、教练三件事上。
+        <dl class="rows">
+          <div class="r">
+            <dt><b>G1 未过</b>1/2 止损</dt>
+            <dd>先降 720p / 切 lite 模型 / 关闭 GPU delegate；仍不过则启用 Python + RTMPose 兜底，并重新评估 Flutter 成本。止损期间不添加登录、计划、LLM 或新动作。</dd>
+          </div>
+          <div class="r">
+            <dt><b>G2 未过</b>1/5 止损</dt>
+            <dd>M1 缩到只验收深蹲 + 一个机位；俯卧撑、开合跳推到 M2。保留「低置信度不出分」原则，不用演示 UI 掩盖误差。</dd>
+          </div>
+          <div class="r">
+            <dt><b>G3 未过</b>1/10 止损</dt>
+            <dd>不进入 M2 的大规模 UI 开发；先修计数 / 关键点与测试流程，并把失败样例写入论文讨论。M1 可以部分通过，但必须说明缺哪一条。</dd>
+          </div>
+        </dl>
+
+        <div class="tbl">
+          <p class="cap"><b>表 9</b>总体里程碑：日期不推迟，M1 口径细化</p>
+          <div class="tw">
+            <table>
+              <thead><tr><th style="width:13%">里程碑</th><th style="width:15%">日期</th><th style="width:32%">验收物</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><b>M1</b></td><td>2027-01-10</td><td>算法基线：3 个动作的计数与指标</td><td>本版细化；先 Web 验证壳，不接 LLM</td></tr>
+                <tr><td><b>M2</b></td><td>2027-02-07</td><td>实时训练闭环：计分、反馈、记录</td><td>M2 后决定 Web / PWA / Flutter 的封装比例</td></tr>
+                <tr><td><b>M3</b></td><td>2027-02-28</td><td>评分校准与教练层：规则 TTS + LLM 周计划</td><td>H2 先成立，再启用 LLM</td></tr>
+                <tr><td><b>M4</b></td><td>2027-03-20</td><td>8–10 人可用性测试 / 中期检查</td><td>至少完成 RQ1–RQ2 的证据收集</td></tr>
+                <tr><td><b>M5</b></td><td>2027-04-20</td><td>评测结果 + 论文初稿</td><td>报告真实结果与局限</td></tr>
+                <tr><td><b>M6</b></td><td>2027-05-15</td><td>定稿、答辩与演示</td><td>保留可复现的演示脚本</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tbl">
+          <p class="cap"><b>表 10</b>本轮重点风险与对策</p>
+          <div class="tw">
+            <table>
+              <thead><tr><th style="width:23%">风险</th><th style="width:15%">影响</th><th>对策</th></tr></thead>
+              <tbody>
+                <tr><td><b>M1 只剩 12 天，代码未开始</b></td><td>高</td><td>功能冻结：先不做登录、LLM、计划与完整 UI；以日级闸门推进，允许部分通过</td></tr>
+                <tr><td><b>Web 帧率 / 浏览器兼容</b></td><td>高</td><td>先在演示机上测；720p、lite 模型、关闭不必要渲染；不达标即启用第 04 节回退顺序</td></tr>
+                <tr><td><b>单目视角与遮挡</b></td><td>中</td><td>质量门控；正面 / 侧面分开；记录机位；不把图像平面角当三维角</td></tr>
+                <tr><td><b>专家评分资源不足</b></td><td>高（RQ2）</td><td>1/2 前确认至少 1 名持证教练 / 体育教师 + 1 名受训盲评者；若没有，只能报运动学偏离与自一致性，不宣称效度</td></tr>
+                <tr><td><b>开发机 / 网络中断</b></td><td>中</td><td>每日压缩备份；Git 恢复后补提交；模型与 WASM 本地化，避免现场依赖网络</td></tr>
+                <tr><td><b>方便样本、结论外推</b></td><td>中</td><td>报告置信区间与样本构成；论文明确 exploratory，不做普遍性结论</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -595,103 +1277,40 @@
     <section class="sheet" id="s09">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">09 / 阶段计划与投入</p>
-          <h2>七个阶段，含明确的考研冻结窗口<span class="time">阅读 2 min</span></h2>
+          <p class="k">09 / 需要定调</p>
+          <h2>三个选择，决定 M1 能否按期通过<span class="time">阅读 2 min</span></h2>
         </div>
 
-        <p class="lead">计划口径：<b>11.27–12.20 为考研准备期，开发暂停</b>，仅保留每周不超过 2 小时的文献阅读与记录更新；12 月 21 日起进入实现。</p>
+        <p class="lead">下面三件事不是执行细节，而是会影响进度与论文能说什么的边界。建议在 1/2 前给出方向；否则按推荐路线继续，后续变更需要重排计划。</p>
 
-        <div class="plan screen-only">
-          <table class="ptab">
-            <colgroup><col class="c1"><col><col><col><col><col><col><col></colgroup>
-            <thead>
-              <tr>
-                <th>PHASE</th>
-                <th>11/27–12/20</th><th>12/21–1/10</th><th>1/11–2/7</th><th>2/8–2/28</th><th>3/1–3/20</th><th>3/21–4/20</th><th>4/21–5/15</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="lab"><i>P0</i><b>考研冲刺（冻结）</b><small>毕设不推进，不写代码</small></td>
-                <td><span class="b freeze"></span></td><td></td><td></td><td></td><td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P0′</i><b>轻量维护</b><small>≤2h/周：阅读 + 周记</small></td>
-                <td><span class="b hatch"></span></td><td></td><td></td><td></td><td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P1</i><b>数据集与基线</b><small>RTMDet + RTMPose 跑通 + 3 动作规则评分</small></td>
-                <td></td><td><span class="b"></span></td><td></td><td></td><td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P2</i><b>App 骨架与实时识别</b><small>相机 · 关键点 · 计数 · 记录</small></td>
-                <td></td><td></td><td><span class="b"></span></td><td></td><td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P3</i><b>评分校准 + 语音 + 教练</b><small>四维评分 · TTS · 诊断/计划 Agent</small></td>
-                <td></td><td></td><td></td><td><span class="b future"></span></td><td></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P4</i><b>联调与可用性测试</b><small>10 人实测 · 报告 · 推荐位</small></td>
-                <td></td><td></td><td></td><td></td><td><span class="b"></span></td><td></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P5</i><b>评测与论文初稿</b><small>准确性 · 时延 · 一致性</small></td>
-                <td></td><td></td><td></td><td></td><td></td><td><span class="b"></span></td><td></td>
-              </tr>
-              <tr>
-                <td class="lab"><i>P6</i><b>定稿与答辩</b><small>查重 · PPT · 演示视频</small></td>
-                <td></td><td></td><td></td><td></td><td></td><td></td><td><span class="b"></span></td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>MILESTONE</td>
-                <td>M0 方案</td><td>M1 基线</td><td>M2 能出分</td><td>M3 教练可用</td><td>M4 中期</td><td>M5 初稿</td><td>M6 答辩</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <div class="legend screen-only">
-          <span><i style="background:#cfd9e4"></i>主动冻结（考研）</span>
-          <span><i style="background:repeating-linear-gradient(45deg,#d3a04a 0 3px,transparent 3px 6px);border:1px solid #d3a04a"></i>低强度维护</span>
-          <span><i style="background:#245075"></i>开发阶段</span>
-          <span><i style="background:#1c5683"></i>教练层（大模型）</span>
-        </div>
-
-        <div class="print-only">
-          <div class="tbl">
-            <p class="cap"><b>表 8</b>阶段计划（文字版）</p>
-            <table>
-              <thead><tr><th style="width:128px">阶段</th><th style="width:104px">时间</th><th>交付物与里程碑</th></tr></thead>
-              <tbody>
-                <tr><td><b>考研冲刺（冻结）</b></td><td>11/27–12/20</td><td>毕设不推进；每周 ≤2h 阅读 + 周记</td></tr>
-                <tr><td><b>P1 数据集与基线</b></td><td>12/21–1/10</td><td>RTMDet + RTMPose 跑通 + 3 个动作的规则评分 → <b>M1 基线 Demo</b></td></tr>
-                <tr><td><b>P2 App 骨架与实时识别</b></td><td>1/11–2/7</td><td>相机、关键点、计数、记录打通 → <b>M2 能对一次深蹲出分</b></td></tr>
-                <tr><td><b>P3 评分校准 + 语音 + 教练</b></td><td>2/8–2/28</td><td>四维评分、TTS、诊断 / 计划 Agent → <b>M3 语音教练可用</b></td></tr>
-                <tr><td><b>P4 联调与可用性测试</b></td><td>3/1–3/20</td><td>10 人实测、评估报告、推荐位 → <b>M4 中期检查</b></td></tr>
-                <tr><td><b>P5 评测与论文初稿</b></td><td>3/21–4/20</td><td>准确性 / 时延 / 一致性评测 + 论文初稿 → <b>M5 初稿</b></td></tr>
-                <tr><td><b>P6 定稿与答辩</b></td><td>4/21–5/15</td><td>查重、PPT、演示视频与现场 Demo → <b>M6 答辩</b></td></tr>
-              </tbody>
-            </table>
+        <div class="dec">
+          <div>
+            <div class="i">01</div>
+            <div>
+              <h4>交付形态：Web / PWA 先行，还是原生 App 优先？</h4>
+              <p><b>推荐：</b>先用 Web / PWA 验证算法与训练闭环；如果最终必须交付原生 App，到 M2 后再统一封装。理由：当前 Windows 环境已完成 Python + Node 验证，Web 路线能在两天内暴露感知链问题；原生构建链会与算法验证争夺同一周时间。</p>
+              <p class="q"><b>影响：</b>若必须原生，从 M1 就要装 Flutter / Android 工具链，M1 动作数量需缩减，或整体里程碑后移。</p>
+            </div>
+          </div>
+          <div>
+            <div class="i">02</div>
+            <div>
+              <h4>感知起点：是否接受 PoseLandmarker 33 点做 M1 基线？</h4>
+              <p><b>推荐：</b>接受。单人家用场景先省略独立人体检测，用带内部检测 / 跟踪的 33 点模型跑通 M1；RTMDet + RTMPose 保留为精度对照，必要时再升级。这保住「不做单点检测」的红线，同时减少两段式工程胶水。</p>
+              <p class="q"><b>影响：</b>若不接受，需在本周另起两段式端侧链路，先解决模型导出与手机运行，RQ1 的评测会被推迟，M1 很可能需要额外一周。</p>
+            </div>
+          </div>
+          <div>
+            <div class="i">03</div>
+            <div>
+              <h4>效度资源：能否协调 1 名持证教练 / 体育教师 + 1 名受训盲评者？</h4>
+              <p><b>推荐：</b>需要。RQ2 要求先验证评分者之间是否一致，再验证系统与专业判断是否一致；可由 1 名持证教练 / 体育教师加 1 名经评分表培训的同学组成双盲评。没有外部评分者，系统只能证明「测得出运动学量」，不能证明「评得对」。</p>
+              <p class="q"><b>影响：</b>若连 1 名持证评审也无法协调，论文只能降级为「运动学偏离度」与内部一致性，不能使用「标准度」与「效度」这两个词。</p>
+            </div>
           </div>
         </div>
 
-        <h3>投入估算<span class="en">Hours</span></h3>
-        <div class="tbl">
-          <div class="tw">
-            <table>
-              <thead><tr><th style="width:24%">时段</th><th style="width:16%">每周投入</th><th>做什么</th></tr></thead>
-              <tbody>
-                <tr><td>11/27 – 12/20（考前期）</td><td><b>≤ 2 h</b></td><td>每周 1 篇文献 + 周日 30 分钟更新记录；不写代码、不调模型</td></tr>
-                <tr><td>12/21 – 2/7（寒假）</td><td><b>15–18 h</b></td><td>环境与基线、数据采集、App 骨架；唯一能连续大块投入的窗口</td></tr>
-                <tr><td>2/8 – 3/20（开学）</td><td><b>12–14 h</b></td><td>评分校准、语音、Agent、联调与用户测试</td></tr>
-                <tr><td>3/21 – 5/15</td><td><b>12 h</b></td><td>评测、论文、答辩材料</td></tr>
-                <tr><td colspan="3" class="small">累计约 <b>330 h</b>，与「8 个月 × 每周 10 小时」相当。真正的风险不是总量，是寒假那 7 周——它决定 3 月有没有东西可测。</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <p class="note"><b>默认路线：</b>若本周没有新的约束，按「Web / PWA 先行 + PoseLandmarker 先行 + 规则教练先行」执行。三个问题中任何一个改为相反方向，都需要重排 M1 范围并在下一次周记中留痕。</p>
       </div>
     </section>
 
@@ -699,112 +1318,50 @@
     <section class="sheet" id="s10">
       <div class="sheet-in">
         <div class="sheet-head">
-          <p class="k">10 / 待确认事项</p>
-          <h2>三个需要评审定调的问题<span class="time">阅读 2 min</span></h2>
+          <p class="k">10 / 过程留痕</p>
+          <h2>第一周事实、卡点与下一版<span class="time">阅读 2 min</span></h2>
         </div>
 
-        <div class="dec">
-          <div>
-            <div class="i">01</div>
-            <div>
-              <h4>评分标准的权威性如何界定？</h4>
-              <p><b>方案 A：</b>公开数据集 + 1–2 名持证教练标注 200 条，报一致性指标（Spearman / ICC）。</p>
-              <p class="q"><b>影响：</b>A 的周期短、可解释。</p>
-            </div>
-          </div>
-          <div>
-            <div class="i">02</div>
-            <div>
-              <h4>大模型的部署边界？</h4>
-              <p><b>方案 A：</b>感知与评分全端侧，教练层调云端 LLM，只传结构化特征，断网降级为规则提示。</p>
-    
-              <p class="q"><b>影响：</b>A 的寒假工作量为接口与提示词。</p>
-            </div>
-          </div>
-          <div>
-            <div class="i">03</div>
-            <div>
-              <h4>内容与商城模块做到多深？</h4>
-              <p><b>方案 A：</b>一期只做课程与装备推荐位 + 外链。</p>
-              <p class="q"><b>影响：</b>A 满足「系统完整」的最低标准。</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 11 ================= -->
-    <section class="sheet" id="s11">
-      <div class="sheet-in">
-        <div class="sheet-head">
-          <p class="k">11 / 过程记录与工作留痕</p>
-          <h2>时间线与每周周记<span class="time">阅读 1 min</span></h2>
-        </div>
-
-        <p class="lead">本页同时充当过程记录：每次更新保留版本号与日期，改了什么写进周记表，形成可追溯的工作留痕。</p>
-
-        <div class="tl">
-          <div class="e"><b>11-15</b><span>组会通知：11-16 19:30 于 7832 开立题会，需带初选题目。</span></div>
-          <div class="e"><b>11-16</b><span>立题会召开；当场确定各人提交选题的时限（本人为 11-18）。</span></div>
-          <div class="e"><b>11-18</b><span>组内首轮方案评审；确立三条原则——不采用 YOLO 路线、不做单点检测、必须接入大模型亮点。</span></div>
-          <div class="e"><b>11-20</b><span>题目定稿；明确 11.27–12.20 可作为考研准备期，但须写入计划并有产出。</span></div>
-          <div class="e"><b>11-28</b><span>组会要求：汇报须附可公网访问的 HTML 材料，会议 40 分钟，时间调整至 13:30。</span></div>
-          <div class="e"><b>11-29</b><span>首次线上评审（本报告 v1.0）。</span></div>
-        </div>
+        <p class="lead">本页只记可验证的事实与明确的卡点，避免「感觉很忙」式的周记。下一版在 1/10 的 M1 演示后更新。</p>
 
         <div class="tbl">
-          <p class="cap"><b>表 9</b>周记（每周日 30 分钟，只写可验证的交付物）</p>
+          <p class="cap"><b>表 11</b>周记（保留 v1 的编号，补上本周）</p>
           <div class="tw">
             <table>
-              <thead><tr><th style="width:112px">周次</th><th>做了什么</th><th style="width:24%">卡在哪</th><th style="width:16%">下周</th></tr></thead>
+              <thead><tr><th style="width:19%">周次</th><th style="width:34%">已完成</th><th style="width:23%">卡点 / 边界</th><th>下一步</th></tr></thead>
               <tbody>
-                <tr><td>W0 · 11/20–11/29</td><td>题目界定、范围收敛、方案 v1、选型与实时预算、含考研窗口的计划</td><td>评分权威性与大模型边界待定</td><td>考研为主，每周 1 篇</td></tr>
-                <tr><td>W1 · 11/30–12/6</td><td class="small">（待填）</td><td class="small">—</td><td class="small">—</td></tr>
-                <tr><td>W2 · 12/7–12/13</td><td class="small">（待填）</td><td class="small">—</td><td class="small">—</td></tr>
-                <tr><td>W3 · 12/14–12/20</td><td class="small">（待填）</td><td class="small">—</td><td class="small">—</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 12 ================= -->
-    <section class="sheet" id="s12">
-      <div class="sheet-in">
-        <div class="sheet-head">
-          <p class="k">12 / 参考文献与术语</p>
-          <h2>阅读清单与关键词表<span class="time">阅读 1 min</span></h2>
-        </div>
-
-        <div class="tbl">
-          <p class="cap"><b>表 10</b>阅读清单（考研窗口内每周 1 篇，读完写一句「对方案的影响」）</p>
-          <div class="tw">
-            <table>
-              <thead><tr><th style="width:52%">文献 / 资料</th><th style="width:26%">关注点</th><th>状态</th></tr></thead>
-              <tbody>
-                <tr><td>RTMDet：An Empirical Study of Designing Real-Time Object Detectors（OpenMMLab, 2022）</td><td>nano/tiny 档结构、Apache-2.0、导出流程</td><td>待读</td></tr>
-                <tr><td>RTMPose：Real-Time Multi-Person Pose Estimation based on MMPose（2023）</td><td>SimCC 头、ROI 输入、多人扩展</td><td>待读</td></tr>
-                <tr><td>MMDeploy 官方文档（Android / ONNX Runtime 部署示例）</td><td>两段模型的端侧串接</td><td>待读</td></tr>
-                <tr><td>BlazePose：On-device Real-time Body Pose Tracking（Google, 2020）</td><td>33 点定义，作为备选方案对比</td><td>待读</td></tr>
-                <tr><td>YOLO 系列许可证说明（AGPL-3.0）</td><td>选型时的合规约束</td><td>待读</td></tr>
-                <tr><td>ST-GCN：Spatial Temporal Graph Convolutional Networks（AAAI 2018）</td><td>骨架时序建模（二期）</td><td>待读</td></tr>
-                <tr><td>Fitness-AQA：健身动作错误理解数据集（2022）</td><td>错误类型体系</td><td>待读</td></tr>
-                <tr><td>UI-PRMD / KIMORE：康复与训练动作数据集</td><td>标注口径、评分效度</td><td>待读</td></tr>
-                <tr><td>动作质量评估（AQA）综述</td><td>评分方法全景</td><td>待读</td></tr>
+                <tr><td><b>v1.0 · 11/20–11/29</b></td><td>题目与范围、v1 方案、选型与实时预算、含考研窗口的计划</td><td>评分权威性与大模型边界待定</td><td>考研冻结</td></tr>
+                <tr><td><b>冻结 · 11/30–12/23</b></td><td>按 v1 计划冻结开发；考研结束后转段</td><td>无代码进度</td><td>12/24 开工</td></tr>
+                <tr><td><b>W1 · 12/24–12/29</b></td><td>环境核验、路线复核、RQ 与数据协议、12 天计划</td><td>姿态与评分代码未开始；Git / FFmpeg 未装</td><td>G1 感知烟测</td></tr>
+                <tr><td><b>W2 · 12/30–1/5</b></td><td><span class="small">（计划）</span>33 点烟测；深蹲状态机；pilot 片段</td><td>—</td><td>G2 初检</td></tr>
+                <tr><td><b>W3 · 1/6–1/10</b></td><td><span class="small">（计划）</span>三动作计数、质量门控、M1 演示</td><td>—</td><td>M1 评审</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <h3>术语表<span class="en">Glossary</span></h3>
         <div class="cards">
-          <div><span class="k">KEY 01</span><h4>关键点 Keypoint</h4><p>17 / 26 个身体关节的二维坐标，是「姿态」的最小单位。</p></div>
-          <div><span class="k">KEY 02</span><h4>动作分段 Segmentation</h4><p>把连续帧切成一次完整重复（rep），是计数与评分的前提。</p></div>
-          <div><span class="k">KEY 03</span><h4>DTW</h4><p>动态时间规整：把快做与慢做的同一动作对齐后再比差异。</p></div>
-          <div><span class="k">KEY 04</span><h4>AQA</h4><p>Action Quality Assessment，动作质量评估，本课题的理论归属。</p></div>
-          <div><span class="k">KEY 05</span><h4>RAG</h4><p>检索增强生成：先检索教材，再让大模型基于检索结果作答。</p></div>
-          <div><span class="k">KEY 06</span><h4>端侧 On-device</h4><p>模型跑在手机上、不上云，换来低时延与隐私。</p></div>
+          <div>
+            <span class="k">BLOCKER · 进度</span>
+            <h4>时间比工具更紧</h4>
+            <p>12/29 距 M1 只有 12 天；本周用功能冻结换时间，只保留一条链的验收，先保证它能跑通。</p>
+          </div>
+          <div>
+            <span class="k">BLOCKER · 工具链</span>
+            <h4>Git / FFmpeg 暂缺</h4>
+            <p>不影响 M1 实时链；Git 恢复下载后立即补装并做首次提交，FFmpeg 留给视频批处理阶段。</p>
+          </div>
+          <div>
+            <span class="k">BLOCKER · 资源</span>
+            <h4>专家评分尚未确认</h4>
+            <p>RQ2 的时间窗在 2 月；需在 1/2 前找到至少 1 名持证教练 / 体育教师，并培训 1 名盲评者，否则评分效度结论要降级。</p>
+          </div>
+        </div>
+
+        <p class="note"><b>资料链接：</b><a href="https://duyep.github.io/bishe/" target="_blank" rel="noopener">上一版 v1.0 方案报告</a>；<a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">MediaPipe Pose Landmarker 文档</a>；<a href="https://developers.google.com/edge/mediapipe/solutions/setup_web" target="_blank" rel="noopener">MediaPipe Web 配置说明</a>。本周本页为单文件 HTML，无外部字体与脚本依赖，可离线打开。</p>
+
+        <div class="quote">
+          这一周，项目从「一套方案」推进到「一组可检验的下周任务」。<br>下一版之后，所有结论都用测试片段、版本号和评测表说话。
         </div>
       </div>
     </section>
@@ -812,11 +1369,38 @@
   </div>
 
   <div class="foot">
-    <div>杜烨 · 基于姿态识别和运动分析的数字健身教练的设计与实现 · v1.0</div>
-    <div>2026-11-29 · 阶段方案报告</div>
+    <div>杜烨 · 基于姿态识别与运动分析的数字健身教练的设计与实现 · v2.0</div>
+    <div>2026-12-29 编制 · 2026-12-30 汇报</div>
   </div>
 </div>
 
-<script src="assets/report.js" defer></script>
+<script>
+(function () {
+  var printBtn = document.getElementById('print');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var targets = links.map(function (a) {
+    var id = a.getAttribute('href');
+    return id && id.charAt(0) === '#' ? document.querySelector(id) : null;
+  }).filter(Boolean);
+  if ('IntersectionObserver' in window && targets.length) {
+    var setActive = function (id) {
+      links.forEach(function (a) {
+        a.classList.toggle('on', a.getAttribute('href') === '#' + id);
+      });
+    };
+    var observer = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (e) { return e.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
+        setActive(visible[0].target.id);
+      }
+    }, { rootMargin: '-80px 0px -62% 0px', threshold: [0, 0.05, 0.15, 0.3] });
+    targets.forEach(function (target) { observer.observe(target); });
+  }
+})();
+</script>
 </body>
 </html>
+
